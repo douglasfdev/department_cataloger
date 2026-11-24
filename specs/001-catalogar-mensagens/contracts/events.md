@@ -14,10 +14,12 @@ Envelope JSON obrigatório: eventId UUID, type string, schemaVersion integer=1, 
 | ClassificationReviewed | reviewId, actorId, previousValues, newValues, contactVersion | auditoria apenas; justificativa na entidade protegida |
 | RecoveryRequested | operationId, stage, generation, actorId, contactVersion | auditoria; processamento agendado transacionalmente |
 
+**Compatibilidade de documentos:** a tabela acima descreve o alvo versionado. Documentos legados schemaVersion=1 não passam a exigir retroativamente problemId/catalogVersion/confidence/reasonCode. ClassificationCompleted e DispatchRequested com esses campos obrigatórios usam documento schemaVersion=2 e registro de consumidor explícito v2; a referência de transporte continua schemaVersion=1. Documento v1 não é promovido a classificação v2 confiável; manter leitura histórica e exigir revisão/revalidação antes de efeito novo. Versão desconhecida permanece em quarentena.
+
 **Campos novos no payload v2 (catálogo versionado):**
 - `problemId` (UUID|null): identidade estável do problema selecionado (CatalogProblem.Id).
 - `catalogVersion` (string): versão semântica do snapshot do catálogo usado (ex: "2.1.0").
-- `confidence` (number 0.0-1.0): confiança calibrada da decisão (auditoria).
+- `confidence` (number 0.0-1.0): score autodeclarado não calibrado da decisão (auditoria), nunca probabilidade validada.
 - `reasonCode` (enum): `classified`, `unknown`, `ambiguity`, `multiple_intents`, `low_confidence`, `insufficient_context`, `candidate_truncated`, `candidate_absent`, `schema_invalid`, `injection_detected`, `extras_rejected`, `allowlist_violation`, `incoherent_fields`.
 
 Todos os tipos persistem em Mongo; somente rotas acionáveis usam outbox de entrega. category e priority conforme contrato HTTP. Novos campos opcionais podem ser adicionados; renomear/remover/mudar semântica exige schemaVersion nova e coexistência. Versão desconhecida vai à quarentena, sem tentar executar payload. Ordem global não garantida: consumidor usa versão/estado e recupera atraso, nunca depende apenas da ordem Rabbit. Auditoria ordena por sequence.
@@ -75,4 +77,4 @@ Eventos administrativos de catálogo (não roteados para filas de negócio, apen
 | CatalogRevisionArchived | revisionId, actor, archivedAt | Delete lógico (preserva snapshot) |
 | CatalogImportCompleted | revisionId, actor, success, errors[], warnings[], dryRun | Importação JSON |
 
-Esses eventos têm `delivery.route = null` e `delivery.status = "notRequired"`; persistem apenas no Mongo para auditoria. Não acionam trabalho departamental.
+Esses eventos têm `delivery.route = null` e `delivery.status = "notRequired"`; não acionam trabalho departamental. Auditoria administrativa autoritativa é PostgreSQL, no commit da alteração; Mongo é projeção posterior via handoff recuperável. Não reutilizar envelope de contato com contactId fictício: documento administrativo schemaVersion=2 tem aggregateType="catalogRevision", aggregateId=revisionId, eventId, sequence por revisão, occurredAt, correlationId, causationId e payload sanitizado; não tem contactId. Consumidores registram explicitamente este tipo/schema. Não declarar esses eventos implementados sem armazenamento e testes correspondentes.

@@ -65,7 +65,7 @@ public sealed class CatalogOptions
 
     /// <summary>
     /// Maximum number of candidates to retrieve for classification.</summary>
-    public int MaxCandidates { get; set; } = 50;
+    public int MaxCandidates { get; set; } = 10;
 
     /// <summary>
     /// Maximum total characters in candidate text for LLM context.</summary>
@@ -82,4 +82,25 @@ public sealed class CatalogOptions
     /// <summary>
     /// Minimum confidence threshold for auto-classification (0.0-1.0).</summary>
     public double MinConfidence { get; set; } = 0.85;
+
+    public void Validate()
+    {
+        if (string.IsNullOrWhiteSpace(NormalizationPolicyVersion) || NormalizationPolicyVersion.Length > 50)
+            throw new InvalidOperationException("NormalizationPolicyVersion must be 1-50 nonblank characters.");
+        if (MaxCandidates <= 0 || MaxCandidateChars <= 0 || MaxCandidateTokens <= 0)
+            throw new InvalidOperationException("Candidate limits must be positive.");
+        if (!double.IsFinite(MinConfidence) || MinConfidence < 0 || MinConfidence > 1)
+            throw new InvalidOperationException("MinConfidence must be finite and between zero and one; configuration does not prove calibration.");
+        if (!StrictAllowlist)
+            throw new InvalidOperationException("StrictAllowlist cannot be disabled.");
+    }
+}
+
+public sealed class CatalogOptionsValidator : Microsoft.Extensions.Options.IValidateOptions<CatalogOptions>
+{
+    public Microsoft.Extensions.Options.ValidateOptionsResult Validate(string? name, CatalogOptions options)
+    {
+        try { options.Validate(); return Microsoft.Extensions.Options.ValidateOptionsResult.Success; }
+        catch (InvalidOperationException e) { return Microsoft.Extensions.Options.ValidateOptionsResult.Fail(e.Message); }
+    }
 }

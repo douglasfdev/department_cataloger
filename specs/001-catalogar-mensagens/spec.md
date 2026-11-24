@@ -26,6 +26,8 @@ Como cliente, quero enviar minha mensagem e receber um protocolo para que meu as
 4. **Given** um identificador já utilizado, **When** chega outro conteúdo com esse identificador, **Then** o envio é rejeitado como conflito e o registro original permanece inalterado.
 5. **Given** mensagem vazia ou acima do limite permitido, **When** ocorre o envio, **Then** o cliente recebe uma explicação de validação e nenhum contato é aceito.
 6. **Given** uma mensagem sem categoria segura ou com destino inativo, **When** termina a análise, **Then** ela fica pendente de revisão e não é encaminhada arbitrariamente.
+7. **Given** catálogo publicado com financeiro (duplicidade, pagamento ausente, estorno), IAM, suporte do portal e cancelamento por produto, **When** chegam paráfrases não idênticas aos exemplos, **Then** a comparação usa problema, sinônimos, exemplos positivos/negativos, exclusões e contexto; registra problema/versão e encaminhamento único ao departamento correto ou revisão segura. A palavra acesso sozinha não decide IAM versus falha funcional do portal; estorno e cancelamento não são sinônimos universais.
+8. **Given** candidatos ausentes/truncados, desconhecido, ambiguidades, múltiplas intenções sem predominância segura, contexto insuficiente ou confiança sem calibração aprovada, **When** termina a análise, **Then** exige revisão sem escolher o primeiro candidato lexical; conteúdo e hash originais permanecem intactos. Fixture demonstra fluxo, não precisão.
 
 ---
 
@@ -63,6 +65,8 @@ Como operador autorizado, quero identificar contatos que falharam ou precisam de
 4. **Given** classificação inconclusiva, **When** o operador informa categoria válida, prioridade, assunto e justificativa, **Then** o sistema registra a revisão e encaminha para o departamento ativo associado.
 5. **Given** interrupção após disponibilizar o contato ao departamento, **When** o processamento é retomado, **Then** o departamento não recebe outro item de trabalho para o mesmo encaminhamento.
 6. **Given** um usuário sem permissão de operação, **When** tenta revisar ou reprocessar, **Then** a ação é negada e nenhum estado é alterado.
+7. **Given** administrador autorizado e rascunho válido, **When** publica novo departamento/problema/exemplos, **Then** novos contatos usam a versão publicada sem rebuild, restart ou fila nova; snapshots anteriores continuam reproduzíveis e correções humanas não viram exemplos automaticamente. Administração é HTTP operacional, sem UI nova.
+8. **Given** If-Match obsoleto, importação inválida ou usuário sem papel administrativo, **When** tenta alterar/publicar catálogo, **Then** nenhum conteúdo/ponteiro é parcialmente alterado; publicação válida registra ator confiável, justificativa e antes/depois atomicamente. Concorrência com classificação/entrega revalida versão e envia snapshot obsoleto à revisão, nunca troca destino silenciosamente.
 
 ### Edge Cases
 

@@ -11,8 +11,10 @@ using LozefMessageCatalogService.Core.Application.UseCases;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using Wolverine;
+using Wolverine.EntityFrameworkCore;
 using Wolverine.Postgresql;
 using Wolverine.RabbitMQ;
 
@@ -31,7 +33,8 @@ public static class DependencyInjection
     {
         services.Configure<AiOptions>(configuration.GetSection("AI"));
         services.Configure<MessagingOptions>(configuration.GetSection("Messaging"));
-        services.Configure<MessagingTopologyOptions>(configuration.GetSection("Messaging:RabbitMQ"));
+        services.Configure<MessagingTopologyOptions>(configuration.GetSection("Messaging:Topology"));
+        services.Configure<CatalogOptions>(configuration.GetSection("Catalog"));
         services.Configure<RetentionOptions>(configuration.GetSection("Retention"));
         services.Configure<SecurityOptions>(configuration.GetSection("Security"));
         services.Configure<LozefMessageCatalogService.Core.Application.Policies.CatalogNormalizationOptions>(configuration.GetSection("Catalog:Normalization"));
@@ -114,9 +117,29 @@ public static class DependencyInjection
         // Messaging — Wolverine + RabbitMQ transport
         services.AddWolverine(opts =>
         {
-            opts.PublishMessage<EventDocumentReference>();
-            // Wolverine transport configuration (PostgreSQL persistence, RabbitMQ) is loaded from appsettings
+            var messaging = configuration.GetSection("Messaging").Get<MessagingOptions>() ?? new MessagingOptions();
+            
+            // PostgreSQL-backed durable outbox (Wolverine spool)
+            var pgConnString = configuration.GetConnectionString("PostgreSQL")
+                ?? "Host=localhost;Port=5432;Database=catalog;Username=catalog;Password=catalog";
+            opts.PersistMessagesWithPostgresql(pgConnString, "public");
+            
+            // EF Core transactional outbox: enlist DbContext in Wolverine message context
+            opts.UseEntityFrameworkCoreTransactions();
+            
+            // RabbitMQ transport
+            var rmq = messaging.RabbitMQ;
+            var rmqUri = new Uri($"amqp://{rmq.Username}:{rmq.Password}@{rmq.Host}:{rmq.Port}/{rmq.VirtualHost}");
+            opts.UseRabbitMq(rmqUri);
+            
+            // Apply topology-driven configuration (exchanges, queues, bindings, listeners, dynamic routing)
+            var topology = configuration.GetSection("Messaging:Topology").Get<MessagingTopologyOptions>()
+                ?? new MessagingTopologyOptions();
+            RabbitMqTransportConfiguration.Configure(opts, Options.Create(topology));
         });
+
+        // Ensure Wolverine is built before registering scoped services that depend on IMessageBus
+        // (AddWolverine above registers IMessageBus and Wolverine runtime)
 
         // Wolverine services
         services.AddScoped<IEventReferencePublisher, WolverineEventReferencePublisher>();
@@ -129,6 +152,10 @@ public static class DependencyInjection
         {
             services.AddScoped<IIntegrationEventBus, InProcessEventBus>();
         }
+
+        // Fail-closed option validation
+        services.AddSingleton<IValidateOptions<MessagingTopologyOptions>, MessagingTopologyValidator>();
+        services.AddSingleton<IValidateOptions<CatalogOptions>, CatalogOptionsValidator>();
 
         return services;
     }

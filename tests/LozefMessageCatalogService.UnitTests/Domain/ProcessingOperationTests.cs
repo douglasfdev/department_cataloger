@@ -62,6 +62,81 @@ public class ProcessingOperationTests
     }
 
     [Fact]
+    public void Claim_MultipleTimes_ShouldIssueMonotonicallyIncreasingFencingTokens()
+    {
+        // Arrange
+        var op = TestDataBuilder.AProcessingOperation().Build();
+        var startedAt = DateTime.UtcNow;
+        var deadline = TimeSpan.FromSeconds(120);
+
+        // Act - each subsequent claim happens after the previous lease expired.
+        var token1 = op.Claim("worker-1", startedAt.AddSeconds(30), startedAt, deadline);
+        var token2 = op.Claim("worker-2", startedAt.AddSeconds(60), startedAt.AddSeconds(31), deadline);
+        var token3 = op.Claim("worker-3", startedAt.AddSeconds(90), startedAt.AddSeconds(61), deadline);
+
+        // Assert
+        token1.Should().Be(1);
+        token2.Should().Be(2);
+        token3.Should().Be(3);
+        op.FencingToken.Should().Be(3);
+        op.Status.Should().Be(ProcessingStatus.Running);
+        op.Version.Should().Be(4); // 1 + 3 claims
+    }
+
+    [Fact]
+    public void Claim_AfterLeaseExpired_ShouldAllowClaimWithNewFencingToken()
+    {
+        // Arrange
+        var op = TestDataBuilder.AProcessingOperation().Build();
+        var startedAt = DateTime.UtcNow.AddMinutes(-1);
+        var deadline = TimeSpan.FromSeconds(120);
+
+        var token1 = op.Claim("worker-1", DateTime.UtcNow.AddSeconds(-10), startedAt, deadline);
+
+        // Act
+        var token2 = op.Claim("worker-2", DateTime.UtcNow.AddSeconds(30), DateTime.UtcNow, deadline);
+
+        // Assert
+        token1.Should().Be(1);
+        token2.Should().Be(2);
+        op.LeaseOwner.Should().Be("worker-2");
+        op.Status.Should().Be(ProcessingStatus.Running);
+    }
+
+    [Fact]
+    public void Complete_AfterReclaimWithOldToken_ShouldFailFencing()
+    {
+        // Arrange
+        var op = TestDataBuilder.AProcessingOperation().Build();
+        var startedAt = DateTime.UtcNow.AddMinutes(-1);
+        op.Claim("worker-1", DateTime.UtcNow.AddSeconds(-10), startedAt, TimeSpan.FromSeconds(120));
+        var token2 = op.Claim("worker-2", DateTime.UtcNow.AddSeconds(30), DateTime.UtcNow, TimeSpan.FromSeconds(120));
+
+        // Act - the stale worker presents its old fencing token after another worker reclaimed.
+        var act = () => op.Complete("worker-1", 1, op.Version - 1);
+
+        // Assert
+        act.Should().Throw<DomainException>()
+            .Where(e => e.Code == "operation_lease_lost");
+    }
+
+    [Fact]
+    public void CompletedOperation_CannotBeClaimedEvenAfterLeaseExpires()
+    {
+        // Arrange
+        var op = TestDataBuilder.AProcessingOperation().Build();
+        op.Claim("worker-1", DateTime.UtcNow.AddMinutes(1), DateTime.UtcNow, TimeSpan.FromSeconds(120));
+        op.Complete("worker-1", 1, op.Version);
+
+        // Act
+        var act = () => op.Claim("worker-2", DateTime.UtcNow.AddMinutes(-10), DateTime.UtcNow.AddMinutes(-20), TimeSpan.FromSeconds(120));
+
+        // Assert
+        act.Should().Throw<DomainException>()
+            .Where(e => e.Code == "operation_not_claimable");
+    }
+
+    [Fact]
     public void Claim_CompletedOperation_ShouldThrow()
     {
         // Arrange

@@ -22,6 +22,132 @@ namespace LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.CatalogAuditRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("action");
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("actor");
+
+                    b.Property<string>("AfterJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("after");
+
+                    b.Property<string>("BeforeJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("before");
+
+                    b.Property<string>("Justification")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("justification");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<Guid>("RevisionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("revision_id");
+
+                    b.Property<long>("RevisionVersion")
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision_version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RevisionId", "OccurredAt");
+
+                    b.ToTable("catalog_audits", (string)null);
+                });
+
+            modelBuilder.Entity("LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.CatalogDraftContentRow", b =>
+                {
+                    b.Property<Guid>("RevisionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("revision_id");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("RevisionId");
+
+                    b.ToTable("catalog_draft_contents", (string)null);
+                });
+
+            modelBuilder.Entity("LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.CatalogPublicationRow", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid?>("RevisionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("revision_id");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RevisionId");
+
+                    b.ToTable("catalog_publication", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_catalog_publication_singleton", "id = 1");
+                        });
+                });
+
+            modelBuilder.Entity("LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.CatalogRevisionSnapshotRow", b =>
+                {
+                    b.Property<Guid>("RevisionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("revision_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("PayloadHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("payload_hash");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.HasKey("RevisionId");
+
+                    b.ToTable("catalog_revision_snapshots", (string)null);
+                });
+
             modelBuilder.Entity("LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.ConsumerReceiptRow", b =>
                 {
                     b.Property<string>("ConsumerName")
@@ -292,6 +418,11 @@ namespace LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at");
 
+                    b.Property<string>("PublishedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("published_by");
+
                     b.Property<string>("SemanticVersion")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -315,6 +446,7 @@ namespace LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.Migrations
                         .IsUnique();
 
                     b.HasIndex("State")
+                        .IsUnique()
                         .HasFilter("state = 1");
 
                     b.ToTable("catalog_revisions", (string)null);
@@ -823,12 +955,47 @@ namespace LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.Migrations
                     b.ToTable("dispatches", (string)null);
                 });
 
+            modelBuilder.Entity("LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.CatalogAuditRow", b =>
+                {
+                    b.HasOne("LozefMessageCatalogService.Core.Domain.Classification.CatalogRevision", null)
+                        .WithMany()
+                        .HasForeignKey("RevisionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.CatalogDraftContentRow", b =>
+                {
+                    b.HasOne("LozefMessageCatalogService.Core.Domain.Classification.CatalogRevision", null)
+                        .WithMany()
+                        .HasForeignKey("RevisionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.CatalogPublicationRow", b =>
+                {
+                    b.HasOne("LozefMessageCatalogService.Core.Domain.Classification.CatalogRevision", null)
+                        .WithMany()
+                        .HasForeignKey("RevisionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.CatalogRevisionSnapshotRow", b =>
+                {
+                    b.HasOne("LozefMessageCatalogService.Core.Domain.Classification.CatalogRevision", null)
+                        .WithMany()
+                        .HasForeignKey("RevisionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("LozefMessageCatalogService.Core.Domain.Classification.CatalogProblem", b =>
                 {
                     b.HasOne("LozefMessageCatalogService.Core.Domain.Departments.Category", null)
                         .WithMany()
                         .HasForeignKey("CategoryCode")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

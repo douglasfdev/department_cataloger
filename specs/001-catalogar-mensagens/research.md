@@ -135,6 +135,14 @@ Fontes:
 - OpenAI function calling strict mode: https://platform.openai.com/docs/guides/function-calling
 - Semantic versioning: https://semver.org/
 
+## Auditoria de desenho T006/T007/T014 — 2026-11-24
+
+Decisão precisa: token bigint incremental, não escolha indefinida xmin/version. Rascunho editável; conteúdo congelado na publicação em tabelas por revisionId e identidade estável, nunca join de histórico com tabelas correntes. Singleton de publicação + lock transacional compartilhado com entrega + versão esperada protegem primeira publicação e troca concorrente. Índice UNIQUE parcial de Published é proteção adicional, não substitui ponteiro/locks. Snapshot, auditoria PostgreSQL e troca de versão são atômicos; ator criador e publicador separados. Backfill copia apenas dados existentes para rascunho, sem fabricar aprovação ou reconstruir histórico perdido. Detalhes normativos em data-model.md.
+
+Correção T014 executada: `HardenCatalogConstraints` adiciona UNIQUE parcial Published e FK problema→categoria RESTRICT, sem reescrever migrações anteriores. `CatalogSnapshotsAndAudit` adiciona `published_by`, rascunho editável, snapshot congelado, singleton com check id=1/FK, auditoria append-only e backfill conservador (ponteiro nulo, rascunhos vazios; publicadas legadas não são promovidas nem reconstruídas). Publicação faz lock do singleton, valida conteúdo, supersede e salva antes de promover dentro da transação, congela snapshot e audita no mesmo commit. Repositórios de update/import agora persistem conteúdo validado; leitura histórica usa somente snapshot congelado. Evidência real em `CatalogPersistenceTests` (Testcontainers): 5/5, incluindo concorrência, conteúdo imutável e import inválido sem escrita. UNIQUE falha explicitamente se dados legados tiverem múltiplas publicadas; correção é operacional, nunca automática.
+
+Contrato v2: problemId explicitamente obrigatório nullable, category/problemId coerentes, todos os campos obrigatórios e extras proibidos; pares/versão validados pelo backend contra snapshot. Score é autodeclarado não calibrado. Schema completo com condicionais é validador backend; schema enviado ao provedor usa subconjunto suportado mantendo validação local integral. v1 preservada explicitamente, sem promoção automática. Calibração e holdout independentes do seed ainda pendentes; nenhum limiar aprovado ou precisão medida nesta auditoria.
+
 ## Resultado
 
 Todas as incógnitas de desenho receberam decisões. Endereço do provedor, modelo, credenciais, emissor JWT e catálogo real são configuração de implantação, não escolhas arquiteturais pendentes. Gates de implementação: restore/build, comprovar transação EF Core+outbox Wolverine e confirmações/bindings; se a versão escolhida não suportar o contrato, bloquear implementação e revisar versão, não substituir silenciosamente as garantias.

@@ -21,6 +21,10 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     public DbSet<TransportHandoffReceiptRow> TransportHandoffReceipts => Set<TransportHandoffReceiptRow>();
     public DbSet<ConsumerReceiptRow> ConsumerReceipts => Set<ConsumerReceiptRow>();
     public DbSet<PurgeRequestRow> PurgeRequests => Set<PurgeRequestRow>();
+    public DbSet<CatalogDraftContentRow> CatalogDraftContents => Set<CatalogDraftContentRow>();
+    public DbSet<CatalogRevisionSnapshotRow> CatalogRevisionSnapshots => Set<CatalogRevisionSnapshotRow>();
+    public DbSet<CatalogPublicationRow> CatalogPublications => Set<CatalogPublicationRow>();
+    public DbSet<CatalogAuditRow> CatalogAudits => Set<CatalogAuditRow>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

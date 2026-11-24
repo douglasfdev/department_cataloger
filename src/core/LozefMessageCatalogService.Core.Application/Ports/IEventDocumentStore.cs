@@ -45,7 +45,10 @@ public sealed record EventDocumentMetadata(
     int SchemaVersion,
     Guid CorrelationId,
     Guid? CausationId,
-    string StoreAlias);
+    string StoreAlias,
+    Guid? ContactId = null,
+    int Sequence = 1,
+    DateTime? OccurredAt = null);
 
 /// <summary>
 /// Stored event document with payload.</summary>

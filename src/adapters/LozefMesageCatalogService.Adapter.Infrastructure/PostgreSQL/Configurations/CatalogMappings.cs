@@ -87,10 +87,11 @@ public sealed class CatalogRevisionConfiguration : IEntityTypeConfiguration<Cata
         b.Property(x => x.PublishedAt).HasColumnName("published_at");
         b.Property(x => x.CreatedBy).HasColumnName("created_by").HasMaxLength(200).IsRequired();
         b.Property(x => x.Justification).HasColumnName("justification").HasMaxLength(2000);
+        b.Property(x => x.PublishedBy).HasColumnName("published_by").HasMaxLength(200);
         b.Property(x => x.PreviousPublishedRevisionId).HasColumnName("previous_published_revision_id");
         b.Property(x => x.Version).HasColumnName("version").AsBigint().IsConcurrencyToken();
 
-        b.HasIndex(x => x.State).HasFilter("state = 1"); // Published
+        b.HasIndex(x => x.State).IsUnique().HasFilter("state = 1"); // At most one Published revision
         b.HasIndex(x => x.SemanticVersion).IsUnique();
         b.HasOne<CatalogRevision>()
             .WithMany()
@@ -125,7 +126,68 @@ public sealed class CatalogProblemConfiguration : IEntityTypeConfiguration<Catal
             .WithMany()
             .HasForeignKey(x => x.CategoryCode)
             .HasPrincipalKey(c => c.Code)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class CatalogDraftContentConfiguration : IEntityTypeConfiguration<CatalogDraftContentRow>
+{
+    public void Configure(EntityTypeBuilder<CatalogDraftContentRow> b)
+    {
+        b.ToTable("catalog_draft_contents");
+        b.HasKey(x => x.RevisionId);
+        b.Property(x => x.RevisionId).HasColumnName("revision_id");
+        b.Property(x => x.PayloadJson).HasColumnName("payload").HasColumnType("jsonb").IsRequired();
+        b.Property(x => x.Version).HasColumnName("version").AsBigint().IsConcurrencyToken();
+        b.HasOne<CatalogRevision>().WithMany().HasForeignKey(x => x.RevisionId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class CatalogRevisionSnapshotConfiguration : IEntityTypeConfiguration<CatalogRevisionSnapshotRow>
+{
+    public void Configure(EntityTypeBuilder<CatalogRevisionSnapshotRow> b)
+    {
+        b.ToTable("catalog_revision_snapshots");
+        b.HasKey(x => x.RevisionId);
+        b.Property(x => x.RevisionId).HasColumnName("revision_id");
+        b.Property(x => x.PayloadJson).HasColumnName("payload").HasColumnType("jsonb").IsRequired();
+        b.Property(x => x.PayloadHash).HasColumnName("payload_hash").HasMaxLength(64).IsRequired();
+        b.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+        b.HasOne<CatalogRevision>().WithMany().HasForeignKey(x => x.RevisionId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class CatalogPublicationConfiguration : IEntityTypeConfiguration<CatalogPublicationRow>
+{
+    public void Configure(EntityTypeBuilder<CatalogPublicationRow> b)
+    {
+        b.ToTable("catalog_publication");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).HasColumnName("id");
+        b.Property(x => x.RevisionId).HasColumnName("revision_id");
+        b.Property(x => x.Version).HasColumnName("version").AsBigint().IsConcurrencyToken();
+        b.HasOne<CatalogRevision>().WithMany().HasForeignKey(x => x.RevisionId).OnDelete(DeleteBehavior.Restrict);
+        b.ToTable(t => t.HasCheckConstraint("CK_catalog_publication_singleton", "id = 1"));
+    }
+}
+
+public sealed class CatalogAuditConfiguration : IEntityTypeConfiguration<CatalogAuditRow>
+{
+    public void Configure(EntityTypeBuilder<CatalogAuditRow> b)
+    {
+        b.ToTable("catalog_audits");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).HasColumnName("id");
+        b.Property(x => x.RevisionId).HasColumnName("revision_id");
+        b.Property(x => x.Action).HasColumnName("action").HasMaxLength(50).IsRequired();
+        b.Property(x => x.Actor).HasColumnName("actor").HasMaxLength(200).IsRequired();
+        b.Property(x => x.OccurredAt).HasColumnName("occurred_at").IsRequired();
+        b.Property(x => x.Justification).HasColumnName("justification").HasMaxLength(2000);
+        b.Property(x => x.BeforeJson).HasColumnName("before").HasColumnType("jsonb");
+        b.Property(x => x.AfterJson).HasColumnName("after").HasColumnType("jsonb");
+        b.Property(x => x.RevisionVersion).HasColumnName("revision_version");
+        b.HasIndex(x => new { x.RevisionId, x.OccurredAt });
+        b.HasOne<CatalogRevision>().WithMany().HasForeignKey(x => x.RevisionId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

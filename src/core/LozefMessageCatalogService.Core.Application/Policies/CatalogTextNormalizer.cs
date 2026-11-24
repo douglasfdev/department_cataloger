@@ -19,9 +19,11 @@ public sealed class CatalogTextNormalizer : ITextNormalizer
 
     public CatalogTextNormalizer(NormalizationPolicy policy)
     {
-        _policy = policy ?? throw new ArgumentNullException(nameof(policy));
+        ArgumentNullException.ThrowIfNull(policy);
+        new CatalogNormalizationOptions { PolicyVersion = policy.Version, ProtectedTerms = policy.ProtectedTerms }.Validate();
+        _policy = policy with { ProtectedTerms = Array.AsReadOnly(policy.ProtectedTerms.ToArray()) };
         _protectedTerms = new HashSet<string>(
-            policy.ProtectedTerms?.Select(t => t.ToLowerInvariant()) ?? [],
+            policy.ProtectedTerms.Select(t => policy.RemoveDiacritics ? RemoveDiacritics(t) : t.Normalize(NormalizationForm.FormC)),
             StringComparer.OrdinalIgnoreCase);
     }
 
@@ -32,7 +34,7 @@ public sealed class CatalogTextNormalizer : ITextNormalizer
             return new NormalizedText(text, string.Empty, _policy.Version);
 
         var original = text;
-        var normalized = text;
+        var normalized = text.Normalize(NormalizationForm.FormC);
 
         // Apply normalization steps in deterministic order
         if (_policy.Lowercase)
@@ -41,11 +43,11 @@ public sealed class CatalogTextNormalizer : ITextNormalizer
         if (_policy.RemoveDiacritics)
             normalized = RemoveDiacritics(normalized);
 
-        if (_policy.CollapseWhitespace)
-            normalized = CollapseWhitespace(normalized);
-
         if (_policy.RemovePunctuation)
             normalized = RemovePunctuation(normalized, _protectedTerms);
+
+        if (_policy.CollapseWhitespace)
+            normalized = CollapseWhitespace(normalized);
 
         return new NormalizedText(original, normalized.Trim(), _policy.Version);
     }
@@ -75,34 +77,30 @@ public sealed class CatalogTextNormalizer : ITextNormalizer
 
     private static string RemovePunctuation(string text, HashSet<string> protectedTerms)
     {
-        // Protect terms by temporarily replacing them
-        var protectedMap = new Dictionary<string, string>();
-        var protectedText = text;
-        int placeholderIndex = 0;
-
-        foreach (var term in protectedTerms.OrderByDescending(t => t.Length))
+        // Scan spans instead of inserting sentinels that punctuation removal could corrupt.
+        var terms = protectedTerms.OrderByDescending(t => t.Length).ThenBy(t => t, StringComparer.Ordinal).ToArray();
+        var sb = new StringBuilder(text.Length);
+        for (var index = 0; index < text.Length;)
         {
-            var placeholder = $"\u0001PROTECTED_{placeholderIndex++}\u0001";
-            protectedMap[placeholder] = term;
-            protectedText = protectedText.Replace(term, placeholder, StringComparison.OrdinalIgnoreCase);
-        }
+            var term = terms.FirstOrDefault(t => t.Length > 0 &&
+                text.AsSpan(index).StartsWith(t, StringComparison.OrdinalIgnoreCase));
+            if (term is not null)
+            {
+                sb.Append(text.AsSpan(index, term.Length));
+                index += term.Length;
+                continue;
+            }
 
-        // Remove punctuation (keep alphanumeric, whitespace, and our placeholders)
-        var sb = new StringBuilder(protectedText.Length);
-        foreach (var c in protectedText)
-        {
-            if (char.IsLetterOrDigit(c) || char.IsWhiteSpace(c) || c == '\u0001')
-                sb.Append(c);
+            var rune = Rune.GetRuneAt(text, index);
+            var category = Rune.GetUnicodeCategory(rune);
+            if (Rune.IsLetterOrDigit(rune) || Rune.IsWhiteSpace(rune) ||
+                category is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark)
+                sb.Append(rune.ToString());
+            else
+                sb.Append(' '); // punctuation separates words; never concatenate unrelated tokens
+            index += rune.Utf16SequenceLength;
         }
-
-        // Restore protected terms
-        var result = sb.ToString();
-        foreach (var kvp in protectedMap)
-        {
-            result = result.Replace(kvp.Key, kvp.Value);
-        }
-
-        return result;
+        return sb.ToString();
     }
 }
 

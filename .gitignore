@@ -6,3 +6,20 @@ riderModule.iml
 .idea
 **bin**
 **obj**
+
+# Local settings, secrets and generated results
+*.user
+*.suo
+.env*
+!.env.example
+deploy/secrets/
+**/TestResults/
+coverage/
+*.log
+build_output.txt
+test_output.txt
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/

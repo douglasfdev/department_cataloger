@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "catalog_message arguments",
-  "description": "Schema base. Na chamada real substituir category por enum de categorias ativas mais null. Servidor valida catálogo novamente e anexa dateTime/departmentId.",
+  "title": "catalog_message v1 legacy arguments",
+  "description": "Contrato v1 legado preservado durante transição. Na chamada real substituir category por enum de categorias ativas mais null. Não possui identidade de problema, versão ou evidência de confiança: nunca promover silenciosamente a decisão v2 nem autorizar encaminhamento automático no fluxo versionado. Backend exige revisão e resolve data/destino.",
   "type": "object",
   "additionalProperties": false,
   "required": ["category", "priority", "assunto", "needsReview"],

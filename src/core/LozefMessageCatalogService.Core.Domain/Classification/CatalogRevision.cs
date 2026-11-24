@@ -33,6 +33,20 @@ public sealed class CatalogRevision : Entity
     /// <summary>Previous published revision ID (for audit trail).</summary>
     public Guid? PreviousPublishedRevisionId { get; private set; }
 
+    public string? PublishedBy { get; private set; }
+    public void TouchDraft()
+    {
+        if (State != CatalogRevisionState.Draft)
+            throw new DomainException("catalog_revision_not_draft", "Only drafts are editable.");
+        Version++;
+    }
+
+    public void SetPublicationJustification(string justification)
+    {
+        if (State != CatalogRevisionState.Draft || !Text.IsValid(justification, 1, 2000))
+            throw new DomainException("catalog_revision_justification_invalid", "Draft and justification required.");
+        Justification = justification;
+    }
     private CatalogRevision() { }
 
     private CatalogRevision(Guid id, string semanticVersion, string createdBy, string? justification, Guid? previousPublishedRevisionId)
@@ -52,8 +66,9 @@ public sealed class CatalogRevision : Entity
     /// </summary>
     public static CatalogRevision CreateDraft(string semanticVersion, string createdBy, string? justification = null, Guid? previousPublishedRevisionId = null)
     {
-        if (!Text.IsValid(semanticVersion, 1, 50))
-            throw new DomainException("catalog_revision_version_invalid", "Version must be 1-50 characters.");
+        if (!Text.IsValid(semanticVersion, 1, 50) || !System.Text.RegularExpressions.Regex.IsMatch(
+                semanticVersion, @"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$"))
+            throw new DomainException("catalog_revision_version_invalid", "Version must be semantic version 1-50 characters.");
 
         if (!Text.IsValid(createdBy, 1, 200))
             throw new DomainException("catalog_revision_actor_invalid", "CreatedBy must be 1-200 characters.");
@@ -77,7 +92,7 @@ public sealed class CatalogRevision : Entity
 
         State = CatalogRevisionState.Published;
         PublishedAt = DateTime.UtcNow;
-        CreatedBy = publishedBy; // Overwrite with publisher for audit
+        PublishedBy = publishedBy;
         Version++; // Increment optimistic concurrency version
     }
 
@@ -100,6 +115,8 @@ public sealed class CatalogRevision : Entity
     {
         if (!Text.IsValid(archivedBy, 1, 200))
             throw new DomainException("catalog_revision_actor_invalid", "ArchivedBy must be 1-200 characters.");
+        if (State == CatalogRevisionState.Published)
+            throw new DomainException("catalog_revision_published_archive", "Publish a successor before archiving.");
 
         State = CatalogRevisionState.Archived;
         Version++; // Increment optimistic concurrency version

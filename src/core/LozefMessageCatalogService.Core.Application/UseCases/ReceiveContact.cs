@@ -1,6 +1,7 @@
 using System.Text.Json;
 using LozefMessageCatalogService.Core.Application.Errors;
 using LozefMessageCatalogService.Core.Application.Ports;
+using LozefMessageCatalogService.Core.Domain.Common;
 using LozefMessageCatalogService.Core.Domain.Contacts;
 using LozefMessageCatalogService.Core.Domain.Events;
 
@@ -26,6 +27,10 @@ public sealed class ReceiveContact(
 {
     public async Task<ReceiveContactResult> ExecuteAsync(ReceiveContactCommand command, CancellationToken ct)
     {
+        // Validate the incoming message before looking at identity so an invalid payload never
+        // masquerades as a duplicate (200) or a hash conflict (409).
+        Validate(command);
+
         var existing = await contacts.FindByIdentityAsync(
             command.CustomerId, command.Channel, command.SourceMessageId, ct);
 
@@ -89,6 +94,23 @@ public sealed class ReceiveContact(
             await unitOfWork.RollbackAsync(ct);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Enforces the receive contract: channel 1-50, sourceMessageId 1-200 and content 1-10.000
+    /// non-whitespace characters. Codes match the domain invariants so the HTTP boundary maps
+    /// them to 422 regardless of whether the message is new or a replay.
+    /// </summary>
+    private static void Validate(ReceiveContactCommand command)
+    {
+        if (!Text.IsValid(command.Channel, 1, 50))
+            throw new DomainException("channel_invalid", "Channel must be 1-50 characters.");
+
+        if (!Text.IsValid(command.SourceMessageId, 1, 200))
+            throw new DomainException("source_message_id_invalid", "SourceMessageId must be 1-200 characters.");
+
+        if (!Text.IsValid(command.Content, 1, 10000))
+            throw new DomainException("content_invalid", "Content must be 1-10.000 characters and not only whitespace.");
     }
 }
 

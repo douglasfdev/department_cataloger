@@ -1,21 +1,29 @@
 using System.Text.Json;
+using LozefMesageCatalogService.Adapter.Infrastructure.MongoDB;
 using LozefMessageCatalogService.Core.Application.Policies;
 using LozefMessageCatalogService.Core.Application.Ports;
-using LozefMessageCatalogService.Core.Application.UseCases;
 using LozefMessageCatalogService.Core.Domain.Contacts;
 using LozefMessageCatalogService.Core.Domain.Departments;
 using LozefMessageCatalogService.Core.Domain.Events;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace LozefMesageCatalogService.Adapter.Infrastructure.Messaging;
 
 /// <summary>
 /// Handles business logic for catalog integration events.
-/// Each handler validates the event, revalidates contact/catalog state, and applies effects atomically.
+/// Uses constructor-injected scoped services (no nested scope/transaction).
+/// Transaction is managed by the caller (Wolverine handler context via EventDocumentReferenceHandler).
+/// Revalidates contact/catalog versions and applies effects atomically with consumer receipt.
 /// </summary>
 public sealed class CatalogEventHandlers(
-    IServiceScopeFactory scopeFactory,
+    IUnitOfWork unitOfWork,
+    IEventDocumentStore documentStore,
+    IContactRepository contactRepo,
+    ICatalogSnapshotPort catalogSnapshot,
+    HumanReviewPolicy reviewPolicy,
+    IDispatchRepository dispatchRepo,
+    IDepartmentInbox deptInbox,
+    IConsumerReceiptRepository consumerReceipts,
     ILogger<CatalogEventHandlers> logger)
 {
     private static readonly HashSet<string> HandledEventTypes = new(StringComparer.OrdinalIgnoreCase)
@@ -40,21 +48,10 @@ public sealed class CatalogEventHandlers(
         logger.LogInformation("Processing {EventType} event {EventId} for contact {ContactId}",
             reference.EventType, reference.EventId, reference.CorrelationId);
 
-        using var scope = scopeFactory.CreateScope();
-        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var contactRepo = scope.ServiceProvider.GetRequiredService<IContactRepository>();
-        var catalogSnapshot = scope.ServiceProvider.GetRequiredService<ICatalogSnapshotPort>();
-        var reviewPolicy = scope.ServiceProvider.GetRequiredService<HumanReviewPolicy>();
-        var dispatchRepo = scope.ServiceProvider.GetRequiredService<IDispatchRepository>();
-        var deptInbox = scope.ServiceProvider.GetRequiredService<IDepartmentInbox>();
-        var consumerReceipts = scope.ServiceProvider.GetRequiredService<IConsumerReceiptRepository>();
-
-        await unitOfWork.BeginTransactionAsync(ct);
         try
         {
             // Retrieve the full document from MongoDB
-            var documentStore = scope.ServiceProvider.GetRequiredService<IEventDocumentStore>();
-            var document = await documentStore.GetAsync<JsonElement>("catalog_events", reference.EventId, ct);
+            var document = await documentStore.GetAsync<JsonElement>(MongoEventDocumentStore.DefaultStoreAlias, reference.EventId, ct);
             if (document is null)
             {
                 logger.LogWarning("Document not found for event {EventId}", reference.EventId);
@@ -66,7 +63,7 @@ public sealed class CatalogEventHandlers(
                 ? cid
                 : reference.CorrelationId;
 
-            // Revalidate contact exists and version
+            // Revalidate contact exists
             var contact = await contactRepo.GetByIdAsync(contactId, ct);
             if (contact is null)
             {
@@ -74,14 +71,15 @@ public sealed class CatalogEventHandlers(
                 throw new InvalidOperationException($"Contact not found: {contactId}");
             }
 
-            // Dispatch to specific handler
+            // Dispatch to specific handler (applies business effects to contact/entities)
             await DispatchAsync(reference.EventType, payload, contact, catalogSnapshot, reviewPolicy,
                 dispatchRepo, deptInbox, ct);
 
-            // Record consumer receipt
+            // Record consumer receipt (tracked on same DbContext as business effects)
             await consumerReceipts.RecordAsync("catalog-handler", reference.EventId, contactId, ct);
 
-            await unitOfWork.CommitAsync(ct);
+            // Persist all tracked changes in same unit of work (commit handled by caller)
+            await unitOfWork.SaveChangesAsync(ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -89,7 +87,6 @@ public sealed class CatalogEventHandlers(
         }
         catch (Exception ex)
         {
-            await unitOfWork.RollbackAsync(ct);
             logger.LogError(ex, "Failed to handle {EventType} event {EventId}", reference.EventType, reference.EventId);
             throw;
         }
@@ -166,18 +163,18 @@ public sealed class CatalogEventHandlers(
         var needsReview = payload.GetProperty("needsReview").GetBoolean();
         var confidence = payload.GetProperty("confidence").GetDouble();
 
-        // Validate catalog version matches published version
+        // Validate catalog version matches published version (revalidation)
         var published = await catalogSnapshot.GetPublishedSnapshotAsync(ct);
         if (published is null || !string.Equals(published.CatalogVersion, catalogVersion, StringComparison.Ordinal))
         {
             logger.LogWarning("Catalog version mismatch: event={EventVersion}, published={PublishedVersion}",
                 catalogVersion, published?.CatalogVersion);
-            // Obsolete snapshot - require review
+            // Obsolete snapshot - require review, NOT silent retarget
             contact.MoveToPendingReview();
             return;
         }
 
-        // Validate category is enabled and has active department
+        // Validate category is enabled and has active department (shared lock protocol with admin)
         var category = published.Categories.FirstOrDefault(c => c.Code == categoryCode);
         if (category is null || !category.Enabled || category.DepartmentId == Guid.Empty)
         {
@@ -186,7 +183,7 @@ public sealed class CatalogEventHandlers(
             return;
         }
 
-        // Validate problem exists in category
+        // Validate problem exists in category (problem→category→department link)
         var problem = category.Problems.FirstOrDefault(p => p.ProblemId == problemId);
         if (problemId.HasValue && problem is null)
         {
@@ -229,12 +226,30 @@ public sealed class CatalogEventHandlers(
             throw new InvalidOperationException("Contact version mismatch");
         }
 
+        // Revalidate catalog snapshot is still current (obsolete snapshot → review)
+        var published = await catalogSnapshot.GetPublishedSnapshotAsync(ct);
+        if (published is null)
+        {
+            logger.LogWarning("No published catalog snapshot for dispatch request");
+            contact.MoveToPendingReview();
+            return;
+        }
+
+        var category = published.Categories.FirstOrDefault(c => c.Code == contact.CategoryCode);
+        if (category is null || !category.Enabled || category.DepartmentId != departmentId)
+        {
+            logger.LogWarning("Dispatch department mismatch or category inactive: contactCategory={CategoryCode}, dispatchDept={DepartmentId}",
+                contact.CategoryCode, departmentId);
+            contact.MoveToPendingReview();
+            return;
+        }
+
         // Create dispatch record
         var dispatch = Dispatch.Create(
             Guid.NewGuid(), contact.Id, departmentId, expectedVersion);
         await dispatchRepo.AddAsync(dispatch, ct);
 
-        // Create department work item (unique by dispatchId)
+        // Create department work item (unique by dispatchId - same transaction)
         var workItem = DepartmentWorkItem.Create(
             Guid.NewGuid(), dispatch.Id, contact.Id, departmentId,
             contact.CategoryCode ?? string.Empty,
@@ -242,11 +257,15 @@ public sealed class CatalogEventHandlers(
             contact.Subject ?? string.Empty,
             DateTime.UtcNow);
         await deptInbox.AddAsync(workItem, ct);
+
+        // Mark contact as forwarded (DispatchConfirmed effect)
+        contact.MarkForwarded();
     }
 
     private Task HandleDispatchConfirmedAsync(JsonElement payload, Contact contact, CancellationToken ct)
     {
-        // Dispatch confirmed - contact is now forwarded
+        // Dispatch confirmed - contact is already forwarded by HandleDispatchRequestedAsync
+        // This event is informational for tracking/confirmation
         contact.MarkForwarded();
         return Task.CompletedTask;
     }

@@ -4,7 +4,7 @@
   "description": "Schema estrito v2 para tool catalog_message. Inclui catalogVersion, problemId (nullable), category (allowlist), priority, assunto, needsReview, confidence, reasonCode. additionalProperties=false. Coerência obrigatória entre campos. v1 legada mantida para compatibilidade durante transição; v1 não pode ser promovida silenciosamente a v2 confiável.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["catalogVersion", "category", "priority", "assunto", "needsReview", "confidence", "reasonCode"],
+  "required": ["catalogVersion", "problemId", "category", "priority", "assunto", "needsReview", "confidence", "reasonCode"],
   "properties": {
     "catalogVersion": {
       "type": "string",
@@ -41,7 +41,7 @@
       "type": "number",
       "minimum": 0.0,
       "maximum": 1.0,
-      "description": "Confiança calibrada da decisão (0.0 a 1.0). Não é probabilidade validada; usada para auditoria e calibração futura. Obrigatório mesmo quando needsReview=true."
+      "description": "Score autodeclarado pelo modelo (0.0 a 1.0), não calibrado nem probabilidade validada. Backend aplica política avaliada separadamente; sem calibração aprovada exige revisão. Obrigatório mesmo quando needsReview=true."
     },
     "reasonCode": {
       "type": "string",
@@ -82,7 +82,8 @@
     },
     {
       "if": { "properties": { "category": { "type": "string" } } },
-      "then": { "properties": { "problemId": { "type": "string", "format": "uuid" } } }
+      "then": { "properties": { "problemId": { "type": "string", "format": "uuid" } } },
+      "else": { "properties": { "problemId": { "type": "null" } } }
     }
   ]
 }

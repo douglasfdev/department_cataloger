@@ -1,0 +1,323 @@
+{
+  "version": "1.0.0",
+  "justification": "Initial multidepartmental catalog seed for acceptance testing (T027)",
+  "categories": [
+    {
+      "code": "FIN",
+      "name": "Financeiro",
+      "description": "Questões financeiras: cobranças, pagamentos, estornos",
+      "departmentId": "22222222-2222-2222-2222-222222222222",
+      "enabled": true,
+      "problemIds": [
+        "44444444-4444-4444-4444-444444444444",
+        "55555555-5555-5555-5555-555555555555",
+        "66666666-6666-6666-6666-666666666666"
+      ]
+    },
+    {
+      "code": "SUP",
+      "name": "Suporte Técnico",
+      "description": "Problemas de acesso: IAM, portal, aplicativo",
+      "departmentId": "11111111-1111-1111-1111-111111111111",
+      "enabled": true,
+      "problemIds": [
+        "77777777-7777-7777-7777-777777777777",
+        "88888888-8888-8888-8888-888888888888"
+      ]
+    },
+    {
+      "code": "CANC",
+      "name": "Cancelamento",
+      "description": "Cancelamento de produtos e serviços",
+      "departmentId": "33333333-3333-3333-3333-333333333333",
+      "enabled": true,
+      "problemIds": [
+        "99999999-9999-9999-9999-999999999999"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "44444444-4444-4444-4444-444444444444",
+      "categoryCode": "FIN",
+      "name": "Cobrança Duplicada",
+      "description": "Cliente relata ter sido cobrado duas vezes pelo mesmo serviço ou produto",
+      "synonyms": [
+        "cobrado duas vezes",
+        "duplicado",
+        "dobrou",
+        "cobranca duplicada",
+        "dupla cobrança",
+        "cobrado 2x"
+      ],
+      "positiveExamples": [
+        "fui cobrado duas vezes na mesma fatura",
+        "apareceram duas cobranças idênticas no meu cartão",
+        "paguei uma vez mas consta duas cobranças",
+        "cobrança duplicada no boleto deste mês"
+      ],
+      "negativeExamples": [
+        "quero pagar em duas vezes",
+        "posso parcelar em duas vezes",
+        "dividir em duas vezes sem juros",
+        "pagamento em duas vezes"
+      ],
+      "inclusions": [
+        "fatura",
+        "boleto",
+        "cartão",
+        "pix",
+        "extrato",
+        "cobrança"
+      ],
+      "exclusions": [
+        "parcelar",
+        "parcelamento",
+        "parcelas",
+        "dividir"
+      ],
+      "productScopes": [
+        "cartao",
+        "boleto",
+        "pix"
+      ],
+      "enabled": true,
+      "displayOrder": 1
+    },
+    {
+      "id": "55555555-5555-5555-5555-555555555555",
+      "categoryCode": "FIN",
+      "name": "Pagamento Ausente",
+      "description": "Cliente não recebeu a cobrança esperada ou fatura não chegou",
+      "synonyms": [
+        "não recebi cobrança",
+        "falta cobrança",
+        "fatura não chegou",
+        "sem cobrança",
+        "cobrança faltando"
+      ],
+      "positiveExamples": [
+        "minha fatura não chegou este mês",
+        "não recebi o boleto para pagamento",
+        "a cobrança não apareceu no meu extrato",
+        "estou sem fatura para pagar"
+      ],
+      "negativeExamples": [
+        "já paguei a fatura",
+        "pagamento confirmado",
+        "comprovante de pagamento",
+        "paguei em dia"
+      ],
+      "inclusions": [
+        "fatura",
+        "boleto",
+        "cobrança",
+        "vencimento",
+        "extrato"
+      ],
+      "exclusions": [
+        "paguei",
+        "pagamento",
+        "comprovante",
+        "quitado"
+      ],
+      "productScopes": [
+        "cartao",
+        "boleto",
+        "pix"
+      ],
+      "enabled": true,
+      "displayOrder": 2
+    },
+    {
+      "id": "66666666-6666-6666-6666-666666666666",
+      "categoryCode": "FIN",
+      "name": "Estorno",
+      "description": "Solicitação de estorno ou reembolso de cobrança",
+      "synonyms": [
+        "estorno",
+        "reembolso",
+        "cancelar cobrança",
+        "devolver dinheiro",
+        "estornar",
+        "chargeback"
+      ],
+      "positiveExamples": [
+        "quero estorno da compra que fiz",
+        "solicito reembolso do valor cobrado",
+        "preciso que estornem a cobrança indevida",
+        "chargeback na transação do cartão"
+      ],
+      "negativeExamples": [
+        "estorno do estorno",
+        "reembolso do reembolso",
+        "cancelar o estorno",
+        "estorno já feito"
+      ],
+      "inclusions": [
+        "estorno",
+        "reembolso",
+        "devolução",
+        "cancelar",
+        "chargeback"
+      ],
+      "exclusions": [
+        "confirmar",
+        "manter",
+        "autorizar"
+      ],
+      "productScopes": [
+        "cartao",
+        "boleto",
+        "pix"
+      ],
+      "enabled": true,
+      "displayOrder": 3
+    },
+    {
+      "id": "77777777-7777-7777-7777-777777777777",
+      "categoryCode": "SUP",
+      "name": "Acesso IAM",
+      "description": "Problemas de identidade e acesso (IAM): login, senha, MFA, SSO",
+      "synonyms": [
+        "não consigo entrar no IAM",
+        "senha IAM errada",
+        "login IAM falha",
+        "problema identidade",
+        "MFA não funciona",
+        "SSO falhou"
+      ],
+      "positiveExamples": [
+        "não consigo fazer login no IAM corporativo",
+        "minha senha do IAM não funciona",
+        "o MFA do IAM não chega no meu celular",
+        "erro de autenticação no SSO da empresa"
+      ],
+      "negativeExamples": [
+        "não consigo entrar no portal do cliente",
+        "login do app falha",
+        "site não abre",
+        "erro 404 no portal"
+      ],
+      "inclusions": [
+        "IAM",
+        "login",
+        "senha",
+        "MFA",
+        "SSO",
+        "autenticação",
+        "identidade"
+      ],
+      "exclusions": [
+        "portal",
+        "aplicativo",
+        "app",
+        "site",
+        "website"
+      ],
+      "productScopes": [
+        "iam",
+        "corporativo",
+        "interno"
+      ],
+      "enabled": true,
+      "displayOrder": 1
+    },
+    {
+      "id": "88888888-8888-8888-8888-888888888888",
+      "categoryCode": "SUP",
+      "name": "Acesso Portal",
+      "description": "Problemas de acesso ao portal do cliente ou aplicativo",
+      "synonyms": [
+        "não consigo entrar no portal",
+        "senha portal errada",
+        "login app falha",
+        "portal não abre",
+        "aplicativo não entra"
+      ],
+      "positiveExamples": [
+        "não consigo acessar o portal do cliente",
+        "minha senha do portal não funciona",
+        "o app dá erro ao fazer login",
+        "site do cliente não carrega após login"
+      ],
+      "negativeExamples": [
+        "não consigo entrar no IAM corporativo",
+        "senha do IAM errada",
+        "MFA não funciona",
+        "problema SSO empresa"
+      ],
+      "inclusions": [
+        "portal",
+        "aplicativo",
+        "app",
+        "site",
+        "website",
+        "cliente"
+      ],
+      "exclusions": [
+        "IAM",
+        "corporativo",
+        "interno",
+        "SSO",
+        "MFA"
+      ],
+      "productScopes": [
+        "portal",
+        "app",
+        "cliente"
+      ],
+      "enabled": true,
+      "displayOrder": 2
+    },
+    {
+      "id": "99999999-9999-9999-9999-999999999999",
+      "categoryCode": "CANC",
+      "name": "Cancelamento por Produto",
+      "description": "Solicitação de cancelamento de assinatura, plano ou serviço específico",
+      "synonyms": [
+        "cancelar assinatura",
+        "cancelar plano",
+        "não quero mais",
+        "quero cancelar",
+        "desativar serviço",
+        "encerrar contrato"
+      ],
+      "positiveExamples": [
+        "quero cancelar meu plano premium",
+        "preciso cancelar a assinatura do produto enterprise",
+        "não quero mais o serviço basic, cancelem",
+        "encerrem meu contrato do plano profissional"
+      ],
+      "negativeExamples": [
+        "quero downgrade do plano",
+        "mudar para plano menor",
+        "trocar de plano",
+        "alterar assinatura"
+      ],
+      "inclusions": [
+        "cancelar",
+        "cancelamento",
+        "encerrar",
+        "desativar",
+        "não quero mais"
+      ],
+      "exclusions": [
+        "downgrade",
+        "mudar",
+        "trocar",
+        "alterar",
+        "manter"
+      ],
+      "productScopes": [
+        "premium",
+        "basic",
+        "enterprise",
+        "professional",
+        "standard"
+      ],
+      "enabled": true,
+      "displayOrder": 1
+    }
+  ]
+}

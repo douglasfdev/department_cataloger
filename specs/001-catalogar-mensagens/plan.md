@@ -34,7 +34,7 @@ Ao aplicar a classificação e novamente na transação de encaminhamento, reval
 
 IDs retornados pela IA devem pertencer à allowlist do snapshot enviado; backend valida relação problema/categoria e resolve `departmentId`, jamais aceita destino inventado pela IA. `receivedAt` também permanece do servidor.
 
-A ampliação do catálogo normalizado e da tool v2 permanece pendente nas tarefas T006/T007 de `specs/001-catalogar-mensagens/tasks.md`; as declarações anteriores de ausência de incógnitas não encerram essas novas decisões.
+Desenho T006/T007 alinhado nesta auditoria documental, sem aprovação operacional ou conclusão de implementação implícita. `data-model.md` define conteúdo normalizado por revisão, singleton do ponteiro, token bigint e backfill conservador; `contracts/ai-tool.v2.schema.json` define contrato backend estrito, e `configuration.md` distingue schema backend do subconjunto suportado pelo provedor. T014 permanece incompleta enquanto snapshots, publicação concorrente, auditoria e migração não forem provados em Testcontainers. T007 requer ainda testes executáveis de coexistência e rejeição antes de marcar concluída.
 
 ## Technical Context
 

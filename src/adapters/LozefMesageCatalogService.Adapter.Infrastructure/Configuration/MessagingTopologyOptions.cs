@@ -50,6 +50,9 @@ public sealed class TopologyDefaults
     /// <summary>Publisher confirms required.</summary>
     public bool PublisherConfirms { get; set; } = true;
 
+    public bool PublisherConfirmationTracking { get; set; } = true;
+    public int DeliveryLimit { get; set; } = 20;
+
     /// <summary>Consumer prefetch count.</summary>
     public ushort Prefetch { get; set; } = 10;
 
