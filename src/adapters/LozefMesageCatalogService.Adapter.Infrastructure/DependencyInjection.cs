@@ -34,6 +34,8 @@ public static class DependencyInjection
         services.Configure<AiOptions>(configuration.GetSection("AI"));
         services.Configure<MessagingOptions>(configuration.GetSection("Messaging"));
         services.Configure<MessagingTopologyOptions>(configuration.GetSection("Messaging:Topology"));
+        services.AddSingleton<MessagingTopologyResolver>(sp =>
+            new MessagingTopologyResolver(sp.GetRequiredService<IOptions<MessagingTopologyOptions>>().Value));
         services.Configure<CatalogOptions>(configuration.GetSection("Catalog"));
         services.Configure<RetentionOptions>(configuration.GetSection("Retention"));
         services.Configure<SecurityOptions>(configuration.GetSection("Security"));
@@ -92,8 +94,21 @@ public static class DependencyInjection
                 sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<ResilientMessageClassifier>>());
         });
 
+        // Register OpenAiCompatibleMessageClassifier with its new dependencies
+        services.AddScoped<OpenAiCompatibleMessageClassifier>(sp =>
+            new OpenAiCompatibleMessageClassifier(
+                sp.GetRequiredService<HttpClient>(),
+                sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiOptions>>(),
+                sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<CatalogOptions>>(),
+                sp.GetRequiredService<ICatalogSnapshotPort>(),
+                sp.GetRequiredService<ITextNormalizer>()));
+
         // Policies and use cases
-        services.AddSingleton<IClassificationPolicy, AutomaticClassificationPolicy>();
+        services.AddSingleton<IClassificationPolicy>(sp =>
+        {
+            var opts = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<CatalogOptions>>().Value;
+            return new AutomaticClassificationPolicy(opts.MinConfidence);
+        });
         services.AddSingleton<HumanReviewPolicy>();
         services.AddSingleton(OperationalPolicy.Default);
         services.AddScoped<ReceiveContact>();
@@ -111,8 +126,12 @@ public static class DependencyInjection
             return options.ToPolicy();
         });
         services.AddSingleton<ITextNormalizer, CatalogTextNormalizer>();
-        services.AddScoped<ICatalogSnapshotPort, CatalogSnapshotRepository>();
-        services.AddScoped<ICatalogAdministrationPort, CatalogAdministrationRepository>();
+        services.AddScoped<CatalogCandidateRepository>();
+        services.AddScoped<ICatalogSnapshotPort>(sp => sp.GetRequiredService<CatalogCandidateRepository>());
+        services.AddScoped<ICatalogAdministrationPort>(sp =>
+            new CatalogAdministrationRepository(
+                sp.GetRequiredService<CatalogDbContext>(),
+                sp.GetRequiredService<CatalogCandidateRepository>()));
 
         // Messaging — Wolverine + RabbitMQ transport
         services.AddWolverine(opts =>

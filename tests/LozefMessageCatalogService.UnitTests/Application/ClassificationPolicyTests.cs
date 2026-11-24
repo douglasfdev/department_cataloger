@@ -15,8 +15,10 @@ public class AutomaticClassificationPolicyTests
     [Fact]
     public void ShouldRouteAutomatically_ConfidentClassificationWithEnabledCategoryAndActiveDepartment_ShouldReturnTrue()
     {
-        // Arrange
-        var result = new ClassificationResult(false, "TECH", Priority.Normal, "Technical Issue", null);
+        // Arrange - v2-shaped result with problemId, catalogVersion, confidence, reasonCode=classified
+        var result = new ClassificationResult(
+            false, "TECH", Priority.Normal, "Technical Issue", null,
+            ReasonCode: "classified", Confidence: 0.9, ProblemId: Guid.NewGuid(), "1.0.0");
         var category = TestDataBuilder.ACategory()
             .WithCode("TECH")
             .WithEnabled(true)

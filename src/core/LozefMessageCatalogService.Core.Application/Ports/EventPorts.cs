@@ -3,16 +3,23 @@ using LozefMessageCatalogService.Core.Domain.Contacts;
 
 namespace LozefMessageCatalogService.Core.Application.Ports;
 
-/// <summary>Result of an AI classification attempt.</summary>
+/// <summary>Result of an AI classification attempt (supports both v1 and v2 tool schemas).</summary>
 public sealed record ClassificationResult(
     bool NeedsReview,
     string? CategoryCode,
     Priority? Priority,
     string? Subject,
-    string? ReviewReason)
+    string? ReviewReason,
+    string? ReasonCode = null,
+    double? Confidence = null,
+    Guid? ProblemId = null,
+    string? CatalogVersion = null)
 {
     public static ClassificationResult Review(string reason) =>
-        new(true, null, null, null, reason);
+        new(true, null, null, null, reason, ReasonCode: reason);
+
+    public static ClassificationResult Review(string reason, string reasonCode, double? confidence = null) =>
+        new(true, null, null, null, reason, ReasonCode: reasonCode, Confidence: confidence);
 }
 
 public interface IMessageClassifier

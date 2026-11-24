@@ -17,6 +17,14 @@ public class ClassifyContactTests
 {
     private static readonly Guid TechDepartmentId = Guid.Parse("11111111-1111-1111-1111-111111111111");
 
+    // Helper to create v2-shaped classification results for positive-path tests.
+    private static ClassificationResult V2(
+        string categoryCode = "TECH",
+        Priority priority = Priority.Normal,
+        string subject = "Assunto") =>
+        new(false, categoryCode, priority, subject, null,
+            ReasonCode: "classified", Confidence: 0.9, ProblemId: Guid.NewGuid(), "1.0.0");
+
     private readonly Mock<IContactRepository> _contacts;
     private readonly Mock<IDepartmentRepository> _departments;
     private readonly Mock<IDispatchRepository> _dispatches;
@@ -122,7 +130,7 @@ public class ClassifyContactTests
         var contact = ReceivedContact();
         var operation = RunningOperation(out var leaseOwner, out var fencingToken, out var operationVersion);
         var subject = "  Technical Issue  ";
-        var result = new ClassificationResult(false, "TECH", Priority.High, subject, null);
+        var result = V2(priority: Priority.High, subject: subject);
 
         ArrangeSuccessfulClassification(contact, operation, leaseOwner, fencingToken, operationVersion, result);
 
@@ -166,7 +174,7 @@ public class ClassifyContactTests
         // Arrange
         var contact = ReceivedContact();
         var operation = RunningOperation(out var leaseOwner, out var fencingToken, out var operationVersion);
-        var result = new ClassificationResult(false, "TECH", priority, "Assunto", null);
+        var result = V2(priority: priority);
 
         ArrangeSuccessfulClassification(contact, operation, leaseOwner, fencingToken, operationVersion, result);
 
@@ -224,7 +232,7 @@ public class ClassifyContactTests
             .ReturnsAsync(SupportDepartment());
         _classifier.Setup(c => c.ClassifyAsync(contact, It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
             .Callback(() => order.Add("ai"))
-            .ReturnsAsync(new ClassificationResult(false, "TECH", Priority.Normal, "Assunto", null));
+            .ReturnsAsync(V2());
 
         _contacts.Setup(c => c.NextSequenceAsync(contact.Id, It.IsAny<CancellationToken>())).ReturnsAsync(1UL);
         _contacts.Setup(c => c.TryUpdateAsync(contact, contact.Version, It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -315,7 +323,7 @@ public class ClassifyContactTests
         // Arrange
         var contact = ReceivedContact();
         var operation = RunningOperation(out var leaseOwner, out var fencingToken, out var operationVersion);
-        var result = new ClassificationResult(false, "TECH", Priority.Normal, "Assunto", null);
+        var result = V2();
 
         ArrangeSuccessfulClassification(contact, operation, leaseOwner, fencingToken, operationVersion, result);
         _contacts.Setup(c => c.TryUpdateAsync(contact, contact.Version, It.IsAny<CancellationToken>()))
@@ -337,7 +345,7 @@ public class ClassifyContactTests
         // Arrange
         var contact = ReceivedContact();
         var operation = RunningOperation(out var leaseOwner, out var fencingToken, out var operationVersion);
-        var result = new ClassificationResult(false, "TECH", Priority.Normal, "Assunto", null);
+        var result = V2();
 
         ArrangeSuccessfulClassification(contact, operation, leaseOwner, fencingToken, operationVersion, result);
         _operations.Setup(o => o.TryUpdateAsync(operation, operationVersion, It.IsAny<CancellationToken>()))
@@ -359,7 +367,7 @@ public class ClassifyContactTests
         // Arrange
         var contact = ReceivedContact();
         var operation = RunningOperation(out var leaseOwner, out var fencingToken, out var operationVersion);
-        var result = new ClassificationResult(false, "TECH", Priority.Normal, new string('a', 201), null);
+        var result = V2(subject: new string('a', 201));
 
         ArrangeSuccessfulClassification(contact, operation, leaseOwner, fencingToken, operationVersion, result);
 

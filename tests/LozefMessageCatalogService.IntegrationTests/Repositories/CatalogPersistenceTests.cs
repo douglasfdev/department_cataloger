@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL;
 using LozefMessageCatalogService.Core.Application.Ports;
 using LozefMessageCatalogService.Core.Domain.Classification;
@@ -13,6 +14,10 @@ public sealed class CatalogPersistenceTests : IAsyncLifetime
 {
     private readonly PostgreSqlContainer container = new PostgreSqlBuilder().WithImage("postgres:17.6-alpine").Build();
     private CatalogDbContext Db() => new(new DbContextOptionsBuilder<CatalogDbContext>().UseNpgsql(container.GetConnectionString()).Options);
+    private static CatalogCandidateRepository CandidateRepo(CatalogDbContext db) =>
+        new(db, Microsoft.Extensions.Logging.Abstractions.NullLogger<CatalogCandidateRepository>.Instance);
+    private static CatalogAdministrationRepository AdminRepo(CatalogDbContext db) =>
+        new(db, CandidateRepo(db));
     public async Task InitializeAsync() { await container.StartAsync(); await using var db = Db(); await db.Database.MigrateAsync(); }
     public Task DisposeAsync() => container.DisposeAsync().AsTask();
 
@@ -20,7 +25,7 @@ public sealed class CatalogPersistenceTests : IAsyncLifetime
     public async Task Published_content_is_frozen_and_audited()
     {
         await using var db = Db();
-        var admin = new CatalogAdministrationRepository(db);
+        var admin = AdminRepo(db);
         var draft = await admin.CreateDraftRevisionAsync("1.0.0", "creator", "test");
         await admin.UpdateDraftRevisionAsync(draft.Id, new CatalogRevisionContent([], []), "editor");
         await admin.PublishRevisionAsync(draft.Id, "publisher", "approved test data");
@@ -41,7 +46,7 @@ public sealed class CatalogPersistenceTests : IAsyncLifetime
     public async Task Invalid_import_and_dry_run_do_not_write()
     {
         await using var db = Db();
-        var admin = new CatalogAdministrationRepository(db);
+        var admin = AdminRepo(db);
         var count = await db.CatalogRevisions.CountAsync();
         using var invalid = JsonDocument.Parse("{\"version\":\"bad\"}");
         Assert.False((await admin.ImportAsync(invalid.RootElement, "actor", true)).Success);
@@ -56,7 +61,7 @@ public sealed class CatalogPersistenceTests : IAsyncLifetime
         var problem = new ProblemContent(Guid.NewGuid(), "TECH", "Portal login", null, ["login"], ["cannot login"], [], [], [], [], true, 0);
         var content = new CatalogRevisionContent([new("TECH", "Technical Issues", null, departmentId, true, [problem.Id])], [problem]);
         await using var db = Db();
-        var admin = new CatalogAdministrationRepository(db);
+        var admin = AdminRepo(db);
         var revision = await admin.CreateDraftRevisionAsync("2.0.0", "creator", "approved");
         await admin.UpdateDraftRevisionAsync(revision.Id, content, "editor");
         await admin.PublishRevisionAsync(revision.Id, "publisher", "approved");
@@ -83,7 +88,7 @@ public sealed class CatalogPersistenceTests : IAsyncLifetime
         var departmentId = Guid.Parse("11111111-1111-1111-1111-111111111111");
         await using (var seedDb = Db())
         {
-            var seed = new CatalogAdministrationRepository(seedDb);
+            var seed = AdminRepo(seedDb);
             await seed.CreateDraftRevisionAsync("3.0.0", "creator", "first");
             await seed.CreateDraftRevisionAsync("3.0.1", "creator", "second");
         }
@@ -95,7 +100,7 @@ public sealed class CatalogPersistenceTests : IAsyncLifetime
         var results = await Task.WhenAll(ids.Select(async id =>
         {
             await using var db = Db();
-            try { await new CatalogAdministrationRepository(db).PublishRevisionAsync(id, "publisher", "race"); return true; }
+            try { await AdminRepo(db).PublishRevisionAsync(id, "publisher", "race"); return true; }
             catch { return false; }
         }));
         Assert.Contains(true, results);
@@ -118,7 +123,7 @@ public sealed class CatalogPersistenceTests : IAsyncLifetime
         });
         using var document = JsonDocument.Parse(json);
         await using var db = Db();
-        var admin = new CatalogAdministrationRepository(db);
+        var admin = AdminRepo(db);
         var result = await admin.ImportAsync(document.RootElement, "importer", false);
         Assert.True(result.Success, string.Join(";", result.Errors.Select(e => e.Message)));
         Assert.NotNull(result.RevisionId);
@@ -133,7 +138,7 @@ public sealed class CatalogPersistenceTests : IAsyncLifetime
     public async Task Invalid_draft_update_leaves_stored_content_unchanged()
     {
         await using var db = Db();
-        var admin = new CatalogAdministrationRepository(db);
+        var admin = AdminRepo(db);
         var revision = await admin.CreateDraftRevisionAsync("5.0.0", "creator", null);
         var before = (await db.CatalogDraftContents.SingleAsync(c => c.RevisionId == revision.Id)).PayloadJson;
         await Assert.ThrowsAsync<InvalidOperationException>(() => admin.UpdateDraftRevisionAsync(revision.Id,

@@ -137,7 +137,9 @@ public class ProcessingSchedulerIntegrationTests : IDisposable
 
         var classifier = new RecordingClassifier(_db)
         {
-            Result = new ClassificationResult(false, "TECH", Priority.High, "  Cobrança duplicada  ", null)
+            Result = new ClassificationResult(
+                false, "TECH", Priority.High, "  Cobrança duplicada  ", null,
+                ReasonCode: "classified", Confidence: 0.9, ProblemId: Guid.NewGuid(), "1.0.0")
         };
 
         var sut = new ClassifyContact(

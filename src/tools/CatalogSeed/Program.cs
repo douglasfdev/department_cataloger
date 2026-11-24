@@ -53,7 +53,8 @@ public static class Program
             .Options;
 
         await using var db = new CatalogDbContext(dbOptions);
-        var repository = new CatalogAdministrationRepository(db);
+        var candidateRepo = new CatalogCandidateRepository(db, Microsoft.Extensions.Logging.Abstractions.NullLogger<CatalogCandidateRepository>.Instance);
+        var repository = new CatalogAdministrationRepository(db, candidateRepo);
 
         await EnsureDepartmentsAsync(db);
 

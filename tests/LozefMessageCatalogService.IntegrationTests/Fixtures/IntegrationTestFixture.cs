@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using MongoDB.Driver;
 using DotNet.Testcontainers.Builders;
 using Testcontainers.PostgreSql;
 using Testcontainers.MongoDb;
@@ -89,98 +88,15 @@ public sealed class IntegrationTestFixture : IAsyncLifetime
             _mongo.StartAsync(),
             _rabbitMq.StartAsync());
 
-        // Build configuration for test containers
+        // Build configuration for test containers using actual container connection info
+        var testConfig = BuildTestConfiguration(
+            _postgres.GetConnectionString(),
+            _mongo.GetConnectionString(),
+            _rabbitMq.Hostname,
+            _rabbitMq.GetMappedPublicPort(5672));
+
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:PostgreSQL"] = PostgreSqlConnectionString,
-                ["ConnectionStrings:MongoDB"] = MongoDbConnectionString,
-                ["Messaging:Transport"] = "RabbitMQ",
-                ["Messaging:RabbitMQ:Host"] = RabbitMqHost,
-                ["Messaging:RabbitMQ:Port"] = RabbitMqPort.ToString(),
-                ["Messaging:RabbitMQ:Username"] = "lozef",
-                ["Messaging:RabbitMQ:Password"] = "lozef",
-                ["Messaging:RabbitMQ:VirtualHost"] = "/",
-                ["Messaging:Topology:Defaults:ExchangeType"] = "direct",
-                ["Messaging:Topology:Defaults:ExchangeDurable"] = "true",
-                ["Messaging:Topology:Defaults:QueueDurable"] = "true",
-                ["Messaging:Topology:Defaults:QueueType"] = "quorum",
-                ["Messaging:Topology:Defaults:PersistentMessages"] = "true",
-                ["Messaging:Topology:Defaults:PublisherConfirms"] = "true",
-                ["Messaging:Topology:Defaults:PublisherConfirmationTracking"] = "true",
-                ["Messaging:Topology:Defaults:Prefetch"] = "10",
-                ["Messaging:Topology:Defaults:Concurrency"] = "4",
-                ["Messaging:Topology:Defaults:MaxRetries"] = "3",
-                ["Messaging:Topology:Defaults:BackoffMs"] = "1000",
-                ["Messaging:Topology:Defaults:MaxBackoffMs"] = "30000",
-                ["Messaging:Topology:Defaults:DeadLetterExchange"] = "catalog.dlx",
-                ["Messaging:Topology:Defaults:AlternateExchange"] = "catalog.alternate",
-                ["Messaging:Topology:Defaults:DeliveryLimit"] = "10",
-                ["Messaging:Topology:Exchanges:0:Name"] = "catalog.events",
-                ["Messaging:Topology:Exchanges:0:Type"] = "direct",
-                ["Messaging:Topology:Exchanges:0:Durable"] = "true",
-                ["Messaging:Topology:Exchanges:1:Name"] = "catalog.dlx",
-                ["Messaging:Topology:Exchanges:1:Type"] = "direct",
-                ["Messaging:Topology:Exchanges:1:Durable"] = "true",
-                ["Messaging:Topology:Queues:0:Name"] = "catalog.classify",
-                ["Messaging:Topology:Queues:0:Durable"] = "true",
-                ["Messaging:Topology:Queues:0:Type"] = "quorum",
-                ["Messaging:Topology:Queues:0:Handler"] = "classify",
-                ["Messaging:Topology:Queues:0:Prefetch"] = "10",
-                ["Messaging:Topology:Queues:0:Concurrency"] = "4",
-                ["Messaging:Topology:Queues:0:MaxRetries"] = "3",
-                ["Messaging:Topology:Queues:0:DeadLetterExchange"] = "catalog.dlx",
-                ["Messaging:Topology:Queues:1:Name"] = "catalog.dispatch",
-                ["Messaging:Topology:Queues:1:Durable"] = "true",
-                ["Messaging:Topology:Queues:1:Type"] = "quorum",
-                ["Messaging:Topology:Queues:1:Handler"] = "dispatch",
-                ["Messaging:Topology:Queues:1:Prefetch"] = "10",
-                ["Messaging:Topology:Queues:1:Concurrency"] = "4",
-                ["Messaging:Topology:Queues:1:MaxRetries"] = "3",
-                ["Messaging:Topology:Queues:1:DeadLetterExchange"] = "catalog.dlx",
-                ["Messaging:Topology:Queues:2:Name"] = "catalog.failures",
-                ["Messaging:Topology:Queues:2:Durable"] = "true",
-                ["Messaging:Topology:Queues:2:Type"] = "quorum",
-                ["Messaging:Topology:Queues:2:Handler"] = "failures",
-                ["Messaging:Topology:Queues:2:Prefetch"] = "5",
-                ["Messaging:Topology:Queues:2:Concurrency"] = "2",
-                ["Messaging:Topology:Queues:2:MaxRetries"] = "0",
-                ["Messaging:Topology:Queues:2:DeadLetterExchange"] = "catalog.dlx",
-                ["Messaging:Topology:Bindings:0:Exchange"] = "catalog.events",
-                ["Messaging:Topology:Bindings:0:Queue"] = "catalog.classify",
-                ["Messaging:Topology:Bindings:0:RoutingKey"] = "contact.received",
-                ["Messaging:Topology:Bindings:1:Exchange"] = "catalog.events",
-                ["Messaging:Topology:Bindings:1:Queue"] = "catalog.dispatch",
-                ["Messaging:Topology:Bindings:1:RoutingKey"] = "contact.classified",
-                ["Messaging:Topology:Bindings:2:Exchange"] = "catalog.events",
-                ["Messaging:Topology:Bindings:2:Queue"] = "catalog.failures",
-                ["Messaging:Topology:Bindings:2:RoutingKey"] = "contact.failed",
-                ["Messaging:Topology:Routes:0:Name"] = "contact-received",
-                ["Messaging:Topology:Routes:0:EventType"] = "ContactReceived",
-                ["Messaging:Topology:Routes:0:Exchange"] = "catalog.events",
-                ["Messaging:Topology:Routes:0:RoutingKey"] = "contact.received",
-                ["Messaging:Topology:Routes:0:PublisherConfirms"] = "true",
-                ["Messaging:Topology:Routes:1:Name"] = "contact-classified",
-                ["Messaging:Topology:Routes:1:EventType"] = "ContactClassified",
-                ["Messaging:Topology:Routes:1:Exchange"] = "catalog.events",
-                ["Messaging:Topology:Routes:1:RoutingKey"] = "contact.classified",
-                ["Messaging:Topology:Routes:1:PublisherConfirms"] = "true",
-                ["Messaging:Topology:Routes:2:Name"] = "contact-failed",
-                ["Messaging:Topology:Routes:2:EventType"] = "ContactFailed",
-                ["Messaging:Topology:Routes:2:Exchange"] = "catalog.events",
-                ["Messaging:Topology:Routes:2:RoutingKey"] = "contact.failed",
-                ["Messaging:Topology:Routes:2:PublisherConfirms"] = "true",
-                ["Messaging:Topology:Stores:events:Collection"] = "event_documents",
-                ["Messaging:Topology:Stores:handoff:Collection"] = "handoff_documents",
-                ["Messaging:Topology:Handlers:0"] = "classify",
-                ["Messaging:Topology:Handlers:1"] = "dispatch",
-                ["Messaging:Topology:Handlers:2"] = "failures",
-                ["AI:Mode"] = "Fixture",
-                // Don't set JWT config - use Development header scheme
-                ["Security:CursorSigningSecret"] = "test-cursor-secret",
-                ["App:Role"] = "Api",
-                ["App:RunWorkers"] = "false"
-            }!)
+            .AddInMemoryCollection(testConfig)
             .Build();
 
         var services = new ServiceCollection();
@@ -207,27 +123,111 @@ public sealed class IntegrationTestFixture : IAsyncLifetime
                 {
                     // Clear existing sources and use only test configuration
                     config.Sources.Clear();
-                    config.AddInMemoryCollection(new Dictionary<string, string?>
-                    {
-                        ["ConnectionStrings:PostgreSQL"] = PostgreSqlConnectionString,
-                        ["ConnectionStrings:MongoDB"] = MongoDbConnectionString,
-                        ["Messaging:Transport"] = "RabbitMQ",
-                        ["Messaging:RabbitMQ:Host"] = RabbitMqHost,
-                        ["Messaging:RabbitMQ:Port"] = RabbitMqPort.ToString(),
-                        ["Messaging:RabbitMQ:Username"] = "lozef",
-                        ["Messaging:RabbitMQ:Password"] = "lozef",
-                        ["Messaging:RabbitMQ:VirtualHost"] = "/",
-                        ["AI:Mode"] = "Fixture",
-                        // Explicitly disable JWT by setting empty SigningKey
-                        ["Security:Jwt:SigningKey"] = "",
-                        ["Security:Jwt:Issuer"] = "lozef-catalog",
-                        ["Security:Jwt:Audience"] = "lozef-catalog-api",
-                        ["Security:CursorSigningSecret"] = "test-cursor-secret",
-                        ["App:Role"] = "Api",
-                        ["App:RunWorkers"] = "false"
-                    }!);
+                    config.AddInMemoryCollection(testConfig);
                 });
             });
+    }
+
+    private static Dictionary<string, string?> BuildTestConfiguration(
+        string pgConnectionString,
+        string mongoConnectionString,
+        string rabbitHost,
+        int rabbitPort)
+    {
+        return new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:PostgreSQL"] = pgConnectionString,
+            ["ConnectionStrings:MongoDB"] = mongoConnectionString + (mongoConnectionString.Contains('?') ? "&" : "?") + "uuidRepresentation=standard",
+            ["Messaging:Transport"] = "RabbitMQ",
+            ["Messaging:RabbitMQ:Host"] = rabbitHost,
+            ["Messaging:RabbitMQ:Port"] = rabbitPort.ToString(),
+            ["Messaging:RabbitMQ:Username"] = "lozef",
+            ["Messaging:RabbitMQ:Password"] = "lozef",
+            ["Messaging:RabbitMQ:VirtualHost"] = "/",
+            ["Messaging:Topology:Defaults:ExchangeType"] = "direct",
+            ["Messaging:Topology:Defaults:ExchangeDurable"] = "true",
+            ["Messaging:Topology:Defaults:QueueDurable"] = "true",
+            ["Messaging:Topology:Defaults:QueueType"] = "quorum",
+            ["Messaging:Topology:Defaults:PersistentMessages"] = "true",
+            ["Messaging:Topology:Defaults:PublisherConfirms"] = "true",
+            ["Messaging:Topology:Defaults:PublisherConfirmationTracking"] = "true",
+            ["Messaging:Topology:Defaults:Prefetch"] = "10",
+            ["Messaging:Topology:Defaults:Concurrency"] = "4",
+            ["Messaging:Topology:Defaults:MaxRetries"] = "3",
+            ["Messaging:Topology:Defaults:BackoffMs"] = "1000",
+            ["Messaging:Topology:Defaults:MaxBackoffMs"] = "30000",
+            ["Messaging:Topology:Defaults:DeadLetterExchange"] = "catalog.dlx",
+            ["Messaging:Topology:Defaults:AlternateExchange"] = "",
+            ["Messaging:Topology:Defaults:DeliveryLimit"] = "10",
+            ["Messaging:Topology:Exchanges:0:Name"] = "catalog.events",
+            ["Messaging:Topology:Exchanges:0:Type"] = "direct",
+            ["Messaging:Topology:Exchanges:0:Durable"] = "true",
+            ["Messaging:Topology:Exchanges:1:Name"] = "catalog.dlx",
+            ["Messaging:Topology:Exchanges:1:Type"] = "direct",
+            ["Messaging:Topology:Exchanges:1:Durable"] = "true",
+            ["Messaging:Topology:Exchanges:2:Name"] = "catalog.alternate",
+            ["Messaging:Topology:Exchanges:2:Type"] = "direct",
+            ["Messaging:Topology:Exchanges:2:Durable"] = "true",
+            ["Messaging:Topology:Stores:catalog-events:Collection"] = "catalog_events",
+            ["Messaging:Topology:Queues:0:Name"] = "catalog.classify",
+            ["Messaging:Topology:Queues:0:Durable"] = "true",
+            ["Messaging:Topology:Queues:0:Type"] = "quorum",
+            ["Messaging:Topology:Queues:0:Handler"] = "classify",
+            ["Messaging:Topology:Queues:0:Prefetch"] = "10",
+            ["Messaging:Topology:Queues:0:Concurrency"] = "4",
+            ["Messaging:Topology:Queues:0:MaxRetries"] = "3",
+            ["Messaging:Topology:Queues:0:DeadLetterExchange"] = "catalog.dlx",
+            ["Messaging:Topology:Queues:1:Name"] = "catalog.dispatch",
+            ["Messaging:Topology:Queues:1:Durable"] = "true",
+            ["Messaging:Topology:Queues:1:Type"] = "quorum",
+            ["Messaging:Topology:Queues:1:Handler"] = "dispatch",
+            ["Messaging:Topology:Queues:1:Prefetch"] = "10",
+            ["Messaging:Topology:Queues:1:Concurrency"] = "4",
+            ["Messaging:Topology:Queues:1:MaxRetries"] = "3",
+            ["Messaging:Topology:Queues:1:DeadLetterExchange"] = "catalog.dlx",
+            ["Messaging:Topology:Queues:2:Name"] = "catalog.failures",
+            ["Messaging:Topology:Queues:2:Durable"] = "true",
+            ["Messaging:Topology:Queues:2:Type"] = "quorum",
+            ["Messaging:Topology:Queues:2:Handler"] = "failures",
+            ["Messaging:Topology:Queues:2:Prefetch"] = "5",
+            ["Messaging:Topology:Queues:2:Concurrency"] = "2",
+            ["Messaging:Topology:Queues:2:MaxRetries"] = "0",
+            ["Messaging:Topology:Queues:2:DeadLetterExchange"] = "catalog.dlx",
+            ["Messaging:Topology:Bindings:0:Exchange"] = "catalog.events",
+            ["Messaging:Topology:Bindings:0:Queue"] = "catalog.classify",
+            ["Messaging:Topology:Bindings:0:RoutingKey"] = "contact.received",
+            ["Messaging:Topology:Bindings:1:Exchange"] = "catalog.events",
+            ["Messaging:Topology:Bindings:1:Queue"] = "catalog.dispatch",
+            ["Messaging:Topology:Bindings:1:RoutingKey"] = "contact.classified",
+            ["Messaging:Topology:Bindings:2:Exchange"] = "catalog.events",
+            ["Messaging:Topology:Bindings:2:Queue"] = "catalog.failures",
+            ["Messaging:Topology:Bindings:2:RoutingKey"] = "contact.failed",
+            ["Messaging:Topology:Routes:0:Name"] = "contact-received",
+            ["Messaging:Topology:Routes:0:EventType"] = "ContactReceived",
+            ["Messaging:Topology:Routes:0:Exchange"] = "catalog.events",
+            ["Messaging:Topology:Routes:0:RoutingKey"] = "contact.received",
+            ["Messaging:Topology:Routes:0:PublisherConfirms"] = "true",
+            ["Messaging:Topology:Routes:1:Name"] = "contact-classified",
+            ["Messaging:Topology:Routes:1:EventType"] = "ContactClassified",
+            ["Messaging:Topology:Routes:1:Exchange"] = "catalog.events",
+            ["Messaging:Topology:Routes:1:RoutingKey"] = "contact.classified",
+            ["Messaging:Topology:Routes:1:PublisherConfirms"] = "true",
+            ["Messaging:Topology:Routes:2:Name"] = "contact-failed",
+            ["Messaging:Topology:Routes:2:EventType"] = "ContactFailed",
+            ["Messaging:Topology:Routes:2:Exchange"] = "catalog.events",
+            ["Messaging:Topology:Routes:2:RoutingKey"] = "contact.failed",
+            ["Messaging:Topology:Routes:2:PublisherConfirms"] = "true",
+            ["Messaging:Topology:Stores:events:Collection"] = "event_documents",
+            ["Messaging:Topology:Stores:handoff:Collection"] = "handoff_documents",
+            ["Messaging:Topology:Handlers:0"] = "classify",
+            ["Messaging:Topology:Handlers:1"] = "dispatch",
+            ["Messaging:Topology:Handlers:2"] = "failures",
+            ["AI:Mode"] = "Fixture",
+            // Don't set JWT config - use Development header scheme
+            ["Security:CursorSigningSecret"] = "test-cursor-secret",
+            ["App:Role"] = "Api",
+            ["App:RunWorkers"] = "false"
+        };
     }
 
     public async Task DisposeAsync()

@@ -74,7 +74,9 @@ public sealed class ClassifyContact(
                     result.Subject!,
                     "automatic",
                     department.Id,
-                    now);
+                    now,
+                    catalogVersion: result.CatalogVersion,
+                    problemId: result.ProblemId);
 
                 if (!await contacts.TryUpdateAsync(contact, expectedContactVersion, ct))
                     throw new PreconditionFailedException($"Contact {contactId} changed while it was being classified.");

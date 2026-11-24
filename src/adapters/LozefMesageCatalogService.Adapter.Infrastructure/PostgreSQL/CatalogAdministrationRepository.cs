@@ -10,7 +10,9 @@ using Microsoft.EntityFrameworkCore;
 namespace LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL;
 
 /// <summary>Draft content is validated before persistence; published content is frozen by revision.</summary>
-public sealed class CatalogAdministrationRepository(CatalogDbContext dbContext) : ICatalogAdministrationPort
+public sealed class CatalogAdministrationRepository(
+    CatalogDbContext dbContext,
+    CatalogCandidateRepository candidateRepository) : ICatalogAdministrationPort
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -91,6 +93,10 @@ public sealed class CatalogAdministrationRepository(CatalogDbContext dbContext) 
             Audit(revision, "Published", actor, null, payload, justification);
             await dbContext.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
+
+            // Invalidate candidate cache for the new published version
+            candidateRepository.InvalidateCache(revision.SemanticVersion);
+
             return revision;
         });
     }

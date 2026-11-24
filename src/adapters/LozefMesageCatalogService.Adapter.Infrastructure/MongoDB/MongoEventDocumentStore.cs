@@ -7,6 +7,9 @@ using LozefMessageCatalogService.Core.Application.Ports;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
+using MongoDB.Bson.Serialization;
+using MongoDB.Bson.Serialization.Conventions;
+using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver;
 
 namespace LozefMesageCatalogService.Adapter.Infrastructure.MongoDB;
@@ -28,6 +31,8 @@ public sealed class MongoEventDocumentStore : IEventDocumentStore
     private readonly IMongoClient _client;
     private readonly MessagingTopologyOptions _topology;
     private readonly ConcurrentDictionary<string, Task> _indexes = new(StringComparer.Ordinal);
+    private static bool _guidSerializerRegistered = false;
+    private static readonly object _guidSerializerLock = new();
 
     public MongoEventDocumentStore(
         IMongoClient client,
@@ -37,6 +42,16 @@ public sealed class MongoEventDocumentStore : IEventDocumentStore
         _client = client ?? throw new ArgumentNullException(nameof(client));
         _database = database ?? throw new ArgumentNullException(nameof(database));
         _topology = topologyOptions?.Value ?? new MessagingTopologyOptions();
+
+        // Register Standard Guid representation serializer (idempotent, thread-safe)
+        lock (_guidSerializerLock)
+        {
+            if (!_guidSerializerRegistered)
+            {
+                BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
+                _guidSerializerRegistered = true;
+            }
+        }
     }
 
     public async Task<DocumentStoreOutcome> StoreAsync<T>(
@@ -69,17 +84,17 @@ public sealed class MongoEventDocumentStore : IEventDocumentStore
 
         var document = new BsonDocument
         {
-            ["_id"] = BsonValue.Create(eventId),
+            ["_id"] = new BsonBinaryData(eventId, GuidRepresentation.Standard),
             ["ContactId"] = metadata.ContactId.HasValue
-                ? BsonValue.Create(metadata.ContactId.Value)
+                ? new BsonBinaryData(metadata.ContactId.Value, GuidRepresentation.Standard)
                 : BsonNull.Value,
             ["Sequence"] = (long)metadata.Sequence,
             ["Type"] = metadata.EventType,
             ["SchemaVersion"] = metadata.SchemaVersion,
             ["OccurredAt"] = occurredAt,
-            ["CorrelationId"] = BsonValue.Create(metadata.CorrelationId),
+            ["CorrelationId"] = new BsonBinaryData(metadata.CorrelationId, GuidRepresentation.Standard),
             ["CausationId"] = metadata.CausationId.HasValue
-                ? BsonValue.Create(metadata.CausationId.Value)
+                ? new BsonBinaryData(metadata.CausationId.Value, GuidRepresentation.Standard)
                 : BsonNull.Value,
             ["Payload"] = payloadDocument,
             ["PayloadHash"] = hash,
@@ -161,7 +176,7 @@ public sealed class MongoEventDocumentStore : IEventDocumentStore
         var metadata = new EventDocumentMetadata(
             EventType: doc.GetValue("Type", BsonValue.Create(string.Empty)).AsString,
             SchemaVersion: schemaVersion,
-            CorrelationId: doc.GetValue("CorrelationId", BsonValue.Create(Guid.Empty)).AsGuid,
+            CorrelationId: doc.GetValue("CorrelationId", new BsonBinaryData(Guid.Empty, GuidRepresentation.Standard)).AsGuid,
             CausationId: doc.TryGetValue("CausationId", out var causation) && !causation.IsBsonNull
                 ? causation.AsGuid
                 : null,
