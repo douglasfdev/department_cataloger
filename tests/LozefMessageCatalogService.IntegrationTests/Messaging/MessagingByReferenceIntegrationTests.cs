@@ -8,6 +8,7 @@ using LozefMessageCatalogService.Core.Domain.Contacts;
 using LozefMessageCatalogService.Core.Domain.Events;
 using LozefMessageCatalogService.IntegrationTests.Fixtures;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Driver;
 using Wolverine;
@@ -35,10 +36,15 @@ public sealed class MessagingByReferenceIntegrationTests : IAsyncLifetime
         _fixture = fixture;
     }
 
-    public Task InitializeAsync()
+    public async Task InitializeAsync()
     {
         _services = _fixture.ServiceProvider;
-        return Task.CompletedTask;
+        using var scope = _services.CreateScope();
+        await EnsureCatalogPublishedAsync(scope);
+        // Collection tests run serially; clear only this fixture's owned Mongo database.
+        var mongo = scope.ServiceProvider.GetRequiredService<IMongoDatabase>();
+        await mongo.GetCollection<MongoDB.Bson.BsonDocument>(MongoEventDocumentStore.DefaultCollectionName)
+            .DeleteManyAsync(FilterDefinition<MongoDB.Bson.BsonDocument>.Empty);
     }
 
     public Task DisposeAsync() => Task.CompletedTask;
@@ -57,7 +63,7 @@ public sealed class MessagingByReferenceIntegrationTests : IAsyncLifetime
         await EnsureCatalogPublishedAsync(scope);
         await dbContext.Database.ExecuteSqlRawAsync($"""
             INSERT INTO contacts (id, customer_id, channel, source_message_id, content, content_hash, received_at, expires_at, status, version)
-            VALUES ('{contactId}', 'cust-test', 'email', 'msg-{contactId}', 'test content', '{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("test content"))).ToLowerInvariant()}', '{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ss.fffZ}', '{DateTime.UtcNow.AddDays(30):yyyy-MM-ddTHH:mm:ss.fffZ}', 'received', 1)
+            VALUES ('{contactId}', 'cust-test', 'email', 'msg-{contactId}', 'test content', '{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("test content"))).ToLowerInvariant()}', '{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ss.fffZ}', '{DateTime.UtcNow.AddDays(30):yyyy-MM-ddTHH:mm:ss.fffZ}', 'Received', 1)
             ON CONFLICT (id) DO NOTHING
         """);
 
@@ -323,30 +329,37 @@ public sealed class MessagingByReferenceIntegrationTests : IAsyncLifetime
             PayloadHash: "test-hash",
             Route: "contact-classified");
 
-        // Enroll and publish in explicit EF transaction
-        await using var tx = await db.Database.BeginTransactionAsync();
-        try
+        // Match the explicit EF transaction used by the production dispatcher.
+        await using (var transaction = await db.Database.BeginTransactionAsync())
         {
             outbox.Enroll(db);
             await publisher.PublishAsync(reference, CancellationToken.None);
             await db.SaveChangesAsync();
-            await tx.CommitAsync();
-        }
-        catch
-        {
-            await tx.RollbackAsync();
-            throw;
-        }
 
-        // Verify outbox envelope was written (via separate connection to avoid EF tracking)
-        await using var connection = new Npgsql.NpgsqlConnection(db.Database.GetConnectionString());
-        await connection.OpenAsync();
+            // Row must be visible inside the caller-owned EF transaction.
+            // Do not flush delivery before commit.
+            await using (var countCmd = db.Database.GetDbConnection().CreateCommand())
+            {
+                countCmd.Transaction = transaction.GetDbTransaction();
+                countCmd.CommandText =
+                    "select count(*) from public.wolverine_outgoing_envelopes";
+                var count = (long)(await countCmd.ExecuteScalarAsync())!;
+                Assert.True(count == 1L, $"Expected 1 outbox row, got {count}");
+            }
+
+            await transaction.RollbackAsync();
+        }
+        
+        // After rollback, no row should exist
+        using var scope2 = _services.CreateScope();
+        var db2 = scope2.ServiceProvider.GetRequiredService<CatalogDbContext>();
+        await using var connection = new Npgsql.NpgsqlConnection(db2.Database.GetConnectionString());
         await using var cmd = new Npgsql.NpgsqlCommand(
-            "select count(*) from public.wolverine_outgoing_envelopes where body::jsonb->>'EventId' = @id",
+            "select count(*) from public.wolverine_outgoing_envelopes",
             connection);
-        cmd.Parameters.AddWithValue("id", eventId.ToString());
-        var count = (long)(await cmd.ExecuteScalarAsync())!;
-        Assert.Equal(1L, count);
+        await connection.OpenAsync();
+        var countAfterRollback = (long)(await cmd.ExecuteScalarAsync())!;
+        Assert.Equal(0L, countAfterRollback);
     }
 
     [Fact]
@@ -362,7 +375,7 @@ public sealed class MessagingByReferenceIntegrationTests : IAsyncLifetime
             contactId, 
             customerId.ToString(), 
             "test-channel", 
-            "test-message-id", 
+            $"test-message-{contactId:N}", 
             "Test subject", 
             DateTime.UtcNow);
         
@@ -396,6 +409,16 @@ public sealed class MessagingByReferenceIntegrationTests : IAsyncLifetime
             Sequence: 1,
             OccurredAt: DateTime.UtcNow);
         await documentStore.StoreAsync(classEventId, classMetadata, classPayload, CancellationToken.None);
+
+        // Persist the classification through the real handler before requesting dispatch.
+        var classificationHandler = scope.ServiceProvider.GetRequiredService<IEventDocumentReferenceHandler>();
+        await classificationHandler.HandleAsync(new EventDocumentReference(
+            classEventId, CatalogEventTypes.ClassificationOccurred, 1,
+            MongoEventDocumentStore.DefaultStoreAlias, contactId, null,
+            ComputeHash(classPayload), "contact-classified"), CancellationToken.None);
+        Assert.Equal(ContactStatus.AwaitingDispatch, contact.Status);
+        Assert.Equal("TECH", contact.CategoryCode);
+        var classifiedVersion = contact.Version;
 
         // Now test DispatchRequested handling
         var dispatchEventId = Guid.NewGuid();
@@ -437,7 +460,7 @@ public sealed class MessagingByReferenceIntegrationTests : IAsyncLifetime
         var dispatches = await dispatchRepo.GetByContactAsync(contactId, CancellationToken.None);
         Assert.NotNull(dispatches);
         Assert.Equal(Guid.Parse("11111111-1111-1111-1111-111111111111"), dispatches.DepartmentId);
-        Assert.Equal(contact.Version, dispatches.ExpectedContactVersion);
+        Assert.Equal(classifiedVersion, dispatches.ExpectedContactVersion);
 
         // Query work items via EF Core directly (ListAsync requires departmentId)
         var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
@@ -471,7 +494,7 @@ public sealed class MessagingByReferenceIntegrationTests : IAsyncLifetime
             contactId, 
             customerId.ToString(), 
             "test-channel", 
-            "test-message-id", 
+            $"test-message-{contactId:N}", 
             "Test", 
             DateTime.UtcNow);
         await contactRepo.CreateAsync(contact, CancellationToken.None);
@@ -486,7 +509,7 @@ public sealed class MessagingByReferenceIntegrationTests : IAsyncLifetime
             "categoryCode": "TECH",
             "priority": "Normal",
             "subject": "Test",
-            "catalogVersion": "v999",  // Non-existent version
+            "catalogVersion": "v999",
             "problemId": "11111111-1111-1111-1111-111111111111",
             "needsReview": false,
             "confidence": 0.95
@@ -536,7 +559,7 @@ public sealed class MessagingByReferenceIntegrationTests : IAsyncLifetime
             contactId, 
             customerId.ToString(), 
             "test-channel", 
-            "test-message-id", 
+            $"test-message-{contactId:N}", 
             "Test", 
             DateTime.UtcNow);
         await contactRepo.CreateAsync(contact, CancellationToken.None);
@@ -548,7 +571,7 @@ public sealed class MessagingByReferenceIntegrationTests : IAsyncLifetime
         {
             "contactId": "{{contactId}}",
             "departmentId": "11111111-1111-1111-1111-111111111111",
-            "expectedContactVersion": 999  // Wrong version
+            "expectedContactVersion": 999
         }
         """).RootElement;
 
@@ -683,12 +706,34 @@ public sealed class MessagingByReferenceIntegrationTests : IAsyncLifetime
         var eventId = Guid.NewGuid();
         var contactId = Guid.NewGuid();
         
-        // Payload with invalid category code (will cause MoveToPendingReview but not throw)
-        // Use a payload that will cause an exception in handler - e.g., missing required field
+        var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+        var contactRepo = scope.ServiceProvider.GetRequiredService<IContactRepository>();
+        var original = Contact.Create(contactId, "cust-test", "email", $"rollback-{contactId:N}",
+            "Rollback test", DateTime.UtcNow);
+        Assert.True((await contactRepo.CreateAsync(original, CancellationToken.None)).Created);
+        await db.SaveChangesAsync();
+        var originalVersion = original.Version;
+
+        // Fail while saving the receipt in the same transaction as the business effects.
+        // The trigger is restricted to this event and exists only in the owned test database.
+        var triggerName = $"fail_receipt_{eventId:N}";
+        await db.Database.ExecuteSqlRawAsync($"""
+            CREATE FUNCTION {triggerName}() RETURNS trigger LANGUAGE plpgsql AS $body$
+            BEGIN
+                RAISE EXCEPTION 'injected receipt commit failure';
+            END;
+            $body$;
+            CREATE CONSTRAINT TRIGGER {triggerName}
+            AFTER INSERT ON consumer_receipts DEFERRABLE INITIALLY IMMEDIATE
+            FOR EACH ROW WHEN (NEW.event_id = '{eventId}')
+            EXECUTE FUNCTION {triggerName}();
+            """);
+
+        // A valid classification would succeed without the injected commit failure.
         var payload = JsonDocument.Parse($$"""
         {
             "contactId": "{{contactId}}",
-            "categoryCode": "INVALID",
+            "categoryCode": "TECH",
             "priority": "Normal",
             "subject": "Test",
             "catalogVersion": "1.0.0",
@@ -709,8 +754,7 @@ public sealed class MessagingByReferenceIntegrationTests : IAsyncLifetime
             OccurredAt: DateTime.UtcNow);
         await documentStore.StoreAsync(eventId, metadata, payload, CancellationToken.None);
 
-        // Act: Handle - this will not throw (INVALID category moves to review), 
-        // but we can test rollback by causing a real exception
+        // Act: the receipt constraint fails SaveChanges and the handler rolls back.
         var handler = scope.ServiceProvider.GetRequiredService<IEventDocumentReferenceHandler>();
         var reference = new EventDocumentReference(
             EventId: eventId,
@@ -722,18 +766,29 @@ public sealed class MessagingByReferenceIntegrationTests : IAsyncLifetime
             PayloadHash: ComputeHash(payload),
             Route: "contact-classified");
 
-        await handler.HandleAsync(reference, CancellationToken.None);
+        try
+        {
+            var ex = await Assert.ThrowsAsync<DbUpdateException>(() =>
+                handler.HandleAsync(reference, CancellationToken.None));
+            var databaseError = Assert.IsType<Npgsql.PostgresException>(ex.InnerException);
+            Assert.Equal("P0001", databaseError.SqlState);
+            Assert.Contains("injected receipt commit failure", databaseError.MessageText);
 
-        // Since INVALID category doesn't throw but moves to review, verify contact in review
-        var contactRepo = scope.ServiceProvider.GetRequiredService<IContactRepository>();
-        var contact = await contactRepo.GetByIdAsync(contactId, CancellationToken.None);
-        Assert.Equal(ContactStatus.PendingReview, contact!.Status);
-
-        // Consumer receipt should still be recorded (no exception thrown)
-        var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
-        var receipt = await db.ConsumerReceipts
-            .FirstOrDefaultAsync(r => r.ConsumerName == "catalog-handler" && r.EventId == eventId, CancellationToken.None);
-        Assert.NotNull(receipt);
+            // Use a fresh context: tracked state must not mask the persisted rollback.
+            using var verification = _services.CreateScope();
+            var persisted = verification.ServiceProvider.GetRequiredService<CatalogDbContext>();
+            var contact = await persisted.Contacts.AsNoTracking().SingleAsync(c => c.Id == contactId);
+            Assert.Equal(ContactStatus.Received, contact.Status);
+            Assert.Equal(originalVersion, contact.Version);
+            Assert.Null(contact.CategoryCode);
+            Assert.False(await persisted.ConsumerReceipts.AnyAsync(r => r.EventId == eventId));
+        }
+        finally
+        {
+            using var cleanup = _services.CreateScope();
+            await cleanup.ServiceProvider.GetRequiredService<CatalogDbContext>().Database.ExecuteSqlRawAsync(
+                $"DROP TRIGGER {triggerName} ON consumer_receipts; DROP FUNCTION {triggerName}();");
+        }
     }
 
     private static async Task EnsureCatalogPublishedAsync(IServiceScope scope)

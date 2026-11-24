@@ -14,9 +14,9 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
     {
         _container = new PostgreSqlBuilder()
             .WithImage("postgres:16-alpine")
-            .WithDatabase("lozef")
-            .WithUsername("lozef")
-            .WithPassword("lozef")
+            .WithDatabase("catalog")
+            .WithUsername("catalog")
+            .WithPassword("catalog")
             .WithPortBinding(5432, true)
             .Build();
     }

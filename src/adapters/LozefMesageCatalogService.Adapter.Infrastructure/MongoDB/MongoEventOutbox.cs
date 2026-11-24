@@ -1,7 +1,9 @@
 using System.Text.Json;
 using LozefMessageCatalogService.Core.Application.Ports;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Attributes;
+using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver;
 
 namespace LozefMesageCatalogService.Adapter.Infrastructure.MongoDB;
@@ -35,12 +37,25 @@ public sealed class DeliveryDocument
     public DateTime? HandedOffAt { get; set; }
 }
 
-public sealed class MongoEventOutbox(IMongoDatabase database) : IMongoEventOutbox
+public sealed class MongoEventOutbox(
+    IMongoDatabase database,
+    Microsoft.Extensions.Options.IOptions<LozefMesageCatalogService.Adapter.Infrastructure.Configuration.MessagingTopologyOptions>? topology = null) : IMongoEventOutbox
 {
+    private static readonly string DefaultCollection = MongoEventDocumentStore.DefaultCollectionName;
+
+    static MongoEventOutbox()
+    {
+        // Idempotent Standard Guid representation for this process.
+        BsonSerializer.TryRegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
+    }
+
     private Task? _ensureIndexes;
 
+    private string ResolveCollection() => topology?.Value?.Stores?.TryGetValue("catalog-handoff", out var store) == true
+        && !string.IsNullOrWhiteSpace(store.Collection) ? store.Collection : DefaultCollection;
+
     private IMongoCollection<CatalogEventDocument> Collection =>
-        database.GetCollection<CatalogEventDocument>(MongoEventDocumentStore.DefaultCollectionName);
+        database.GetCollection<CatalogEventDocument>(ResolveCollection());
 
     private Task EnsureIndexesAsync()
         => _ensureIndexes ??= CreateIndexesAsync();

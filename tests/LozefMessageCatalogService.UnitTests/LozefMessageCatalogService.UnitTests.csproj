@@ -24,6 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\adapters\LozefMesageCatalogService.Adapter.Infrastructure\LozefMesageCatalogService.Adapter.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\core\LozefMessageCatalogService.Core.Utils\LozefMessageCatalogService.Core.Utils.csproj" />
     <ProjectReference Include="..\..\src\core\LozefMessageCatalogService.Core.Domain\LozefMessageCatalogService.Core.Domain.csproj" />
     <ProjectReference Include="..\..\src\core\LozefMessageCatalogService.Core.Application\LozefMessageCatalogService.Core.Application.csproj" />

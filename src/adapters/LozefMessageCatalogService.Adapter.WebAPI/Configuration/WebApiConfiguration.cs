@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Asp.Versioning;
 using Asp.Versioning.Conventions;
 using LozefMesageCatalogService.Adapter.Infrastructure;
+using LozefMesageCatalogService.Adapter.Infrastructure.Messaging;
 using LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL;
 using LozefMessageCatalogService.Adapter.WebAPI.Controllers;
 using LozefMessageCatalogService.Adapter.WebAPI.Infrastructure;
@@ -15,6 +16,8 @@ using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Exporter.Prometheus;
 using Scalar.AspNetCore;
 
 namespace LozefMessageCatalogService.Adapter.WebAPI.Configuration;
@@ -104,6 +107,18 @@ public static class WebApiConfiguration
             services.AddCatalogWorkers();
         }
 
+        // OpenTelemetry + Prometheus metrics
+        services.AddOpenTelemetry()
+            .WithMetrics(builder =>
+            {
+                builder
+                    .AddAspNetCoreInstrumentation()
+                    .AddHttpClientInstrumentation()
+                    .AddRuntimeInstrumentation()
+                    .AddMeter("LozefMessageCatalogService.DlqReprocess")
+                    .AddPrometheusExporter();
+            });
+
         return services;
     }
 
@@ -132,6 +147,9 @@ public static class WebApiConfiguration
         {
             app.UseHttpsRedirection();
         }
+
+        // Prometheus metrics endpoint
+        app.MapPrometheusScrapingEndpoint();
 
         // Authentication & Authorization
         app.UseAuthentication();
@@ -233,7 +251,7 @@ public sealed class ReadinessHealthCheck(
             try
             {
                 var client = services.GetRequiredService<IMongoClient>();
-                var databaseName = configuration.GetValueOrDefault("Mongo:Database", "lozef_catalog");
+                var databaseName = configuration.GetValueOrDefault("Mongo:Database", "catalog");
                 var database = client.GetDatabase(databaseName);
                 await database.RunCommandAsync<BsonDocument>(
                     new BsonDocument("ping", 1), cancellationToken: cancellationToken);

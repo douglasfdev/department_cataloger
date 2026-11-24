@@ -1,0 +1,188 @@
+```mermaid
+flowchart TD
+    %% =====================
+    %% ESTILOS
+    %% =====================
+    classDef startEnd fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
+    classDef process fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
+    classDef decision fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100
+    classDef external fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#4a148c
+    classDef error fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c
+    classDef storage fill:#f5f5f5,stroke:#616161,stroke-width:2px,color:#212121,stroke-dasharray: 5 5
+    classDef catalog fill:#e0f2f1,stroke:#00695c,stroke-width:2px,color:#004d40
+
+    %% =====================
+    %% FLUXO PRINCIPAL
+    %% =====================
+    
+    %% Início
+    Cliente[("Cliente\nvia Chat")]:::external
+    Inicio((Início)):::startEnd
+    
+    %% Recebimento
+    Receber[Receber mensagem\n(cliente, canal, id_origem, texto)]:::process
+    ValidarEntrada{Validação:\n1-10k chars,\nnão só espaços}:::decision
+    RejeitarValidacao[Rejeitar com\nexplicação de validação]:::error
+    
+    %% Idempotência
+    VerificarIdempotencia{Idempotência:\n(cliente, canal, id_origem)\nexiste?}:::decision
+    ConteudoIgual{Conteúdo\nidêntico?}:::decision
+    RetornarProtocolo[Retornar protocolo\nexistente]:::process
+    ConflitoIdempotencia[Rejeitar: conflito\nde identificador]:::error
+    
+    %% Registro
+    GerarProtocolo[Gerar protocolo único\n+ receivedAt com fuso]:::process
+    SalvarContato[Salvar Contato:\nsituação = RECEBIDO]:::storage
+    ConfirmarAceite[Confirmar aceite\n+ retornar protocolo]:::process
+    
+    %% Análise Assíncrona
+    IniciarAnalise[Iniciar análise\nassíncrona]:::process
+    SituacaoEmAnalise[Atualizar situação:\nEM_ANALISE]:::storage
+    
+    %% Classificação
+    NormalizarTexto[Normalizar cópia\n(Unicode, caixa, espaços)]:::process
+    BuscarCandidatos[Buscar candidatos\nno catálogo (top-K)]:::catalog
+    ClassificarIA[Classificar com IA:\nproblema, prioridade, assunto]:::external
+    
+    %% Validação da Classificação
+    ValidarClassificacao{Classificação\nválida?}:::decision
+    ClassificacaoInvalida[Registrar falha:\nsituação = PENDENTE_REVISAO]:::error
+    
+    %% Validação de Destino
+    ValidarDestino{Categoria tem\ndepto ativo?}:::decision
+    DestinoInvalido[Situação:\nPENDENTE_REVISAO]:::error
+    
+    %% Encaminhamento
+    CriarEncaminhamento[Criar Encaminhamento\núnico (contato ↔ depto)]:::process
+    DisponibilizarDepto[Disponibilizar ao\ndepartamento responsável]:::process
+    ConfirmarEncaminhado[Confirmar encaminhamento:\nsituação = ENCAMINHADO]:::storage
+    
+    %% Fim sucesso
+    FimSucesso((Fim:\nEncaminhado)):::startEnd
+    
+    %% =====================
+    %% FLUXOS DE FALHA E RECUPERAÇÃO
+    %% =====================
+    
+    %% Falhas na análise/encaminhamento
+    FalhaTransitoria{Falha\ntransitória?}:::decision
+    TentativaLimite{Tentativas\n< limite?}:::decision
+    AguardarRetry[Aguardar intervalo\n+ nova tentativa]:::process
+    FalhaIsolada[Situação:\nFALHA_ISOLADA\n+ motivo + histórico]:::error
+    
+    %% Recuperação manual
+    Operador[Operador autorizado]:::external
+    ConsultarFalhas[Consultar contatos\nem falha/pendência]:::process
+    SolicitarReprocessar[Solicitar reprocessamento\n+ justificativa]:::process
+    Reprocessar[Reprocessar da\netapa necessária]:::process
+    
+    %% Revisão manual
+    SolicitarRevisao[Solicitar revisão:\ncategoria, prioridade,\nassunto, justificativa]:::process
+    RegistrarRevisao[Registrar revisão\n(operador, antes/depois)]:::storage
+    EncaminharRevisao[Encaminhar para\ndepto ativo associado]:::process
+    
+    %% =====================
+    %% CONSULTA E CATÁLOGO
+    %% =====================
+    
+    Atendente[Atendente autorizado]:::external
+    ConsultarCatalogo[Consultar catálogo\ncom filtros combinados]:::process
+    VerDetalhes[Ver detalhes do\nprotocolo + histórico]:::process
+    
+    %% Administração do Catálogo
+    Admin[Admin autorizado]:::external
+    GerenciarCatalogo[CRUD/Importar\nCatálogo (Draft)]:::catalog
+    ValidarCatalogo{Validação\ncompleta?}:::decision
+    PublicarCatalogo[Publicar atômica:\nPublished + ator + justificativa]:::catalog
+    SnapshotPublicado[(CatalogSnapshot\nsomente leitura)]:::catalog
+    
+    %% =====================
+    %% CONEXÕES - FLUXO PRINCIPAL
+    %% =====================
+    Cliente --> Inicio
+    Inicio --> Receber
+    Receber --> ValidarEntrada
+    ValidarEntrada -- Inválido --> RejeitarValidacao
+    ValidarEntrada -- Válido --> VerificarIdempotencia
+    
+    VerificarIdempotencia -- Sim --> ConteudoIgual
+    ConteudoIgual -- Sim --> RetornarProtocolo
+    ConteudoIgual -- Não --> ConflitoIdempotencia
+    VerificarIdempotencia -- Não --> GerarProtocolo
+    
+    GerarProtocolo --> SalvarContato
+    SalvarContato --> ConfirmarAceite
+    ConfirmarAceite --> IniciarAnalise
+    IniciarAnalise --> SituacaoEmAnalise
+    SituacaoEmAnalise --> NormalizarTexto
+    NormalizarTexto --> BuscarCandidatos
+    BuscarCandidatos --> ClassificarIA
+    ClassificarIA --> ValidarClassificacao
+    
+    ValidarClassificacao -- Não --> ClassificacaoInvalida
+    ValidarClassificacao -- Sim --> ValidarDestino
+    ValidarDestino -- Não --> DestinoInvalido
+    ValidarDestino -- Sim --> CriarEncaminhamento
+    CriarEncaminhamento --> DisponibilizarDepto
+    DisponibilizarDepto --> ConfirmarEncaminhado
+    ConfirmarEncaminhado --> FimSucesso
+    
+    %% =====================
+    %% CONEXÕES - FALHAS E RECUPERAÇÃO
+    %% =====================
+    ValidarClassificacao -- Falha técnica --> FalhaTransitoria
+    ValidarDestino -- Falha técnica --> FalhaTransitoria
+    CriarEncaminhamento -- Falha técnica --> FalhaTransitoria
+    DisponibilizarDepto -- Falha técnica --> FalhaTransitoria
+    
+    FalhaTransitoria -- Sim --> TentativaLimite
+    FalhaTransitoria -- Não --> FalhaIsolada
+    TentativaLimite -- Sim --> AguardarRetry
+    TentativaLimite -- Não --> FalhaIsolada
+    AguardarRetry --> NormalizarTexto
+    
+    %% Recuperação manual
+    Operador --> ConsultarFalhas
+    ConsultarFalhas --> SolicitarReprocessar
+    SolicitarReprocessar --> Reprocessar
+    Reprocessar --> NormalizarTexto
+    
+    %% Revisão manual
+    ClassificacaoInvalida --> Operador
+    DestinoInvalido --> Operador
+    FalhaIsolada --> Operador
+    Operador --> SolicitarRevisao
+    SolicitarRevisao --> RegistrarRevisao
+    RegistrarRevisao --> EncaminharRevisao
+    EncaminharRevisao --> DisponibilizarDepto
+    
+    %% =====================
+    %% CONEXÕES - CONSULTA
+    %% =====================
+    Atendente --> ConsultarCatalogo
+    ConsultarCatalogo --> VerDetalhes
+    Cliente --> VerDetalhes
+    
+    %% =====================
+    %% CONEXÕES - CATÁLOGO
+    %% =====================
+    Admin --> GerenciarCatalogo
+    GerenciarCatalogo --> ValidarCatalogo
+    ValidarCatalogo -- Inválido --> GerenciarCatalogo
+    ValidarCatalogo -- Válido --> PublicarCatalogo
+    PublicarCatalogo --> SnapshotPublicado
+    SnapshotPublicado -.-> BuscarCandidatos
+    SnapshotPublicado -.-> ValidarDestino
+    
+    %% =====================
+    %% LEGENDA
+    %% =====================
+    classDef legend fill:none,stroke:none,color:#000
+    L1[["Início/Fim"]]:::startEnd
+    L2[["Processo"]]:::process
+    L3[["Decisão"]]:::decision
+    L4[["Sistema Externo"]]:::external
+    L5[["Erro/Falha"]]:::error
+    L6[["Armazenamento"]]:::storage
+    L7[["Catálogo"]]:::catalog
+```

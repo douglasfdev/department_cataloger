@@ -78,6 +78,7 @@ public sealed class ReceiveContact(
                 CausationId: null,
                 Payload: JsonSerializer.SerializeToElement(new
                 {
+                    contactId = created.Contact.Id,
                     channel = created.Contact.Channel,
                     sourceMessageId = created.Contact.SourceMessageId,
                     receivedAt = created.Contact.ReceivedAt

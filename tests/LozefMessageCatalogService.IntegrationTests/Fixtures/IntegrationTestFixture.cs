@@ -5,62 +5,54 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using DotNet.Testcontainers.Builders;
-using Testcontainers.PostgreSql;
+using Microsoft.Extensions.Hosting;
+using MongoDB.Driver;
 using Testcontainers.MongoDb;
+using Testcontainers.PostgreSql;
 using Testcontainers.RabbitMq;
+using Wolverine;
 using Xunit;
 
 namespace LozefMessageCatalogService.IntegrationTests.Fixtures;
 
 /// <summary>
-/// Combined integration test fixture with PostgreSQL, MongoDB, and RabbitMQ.
-/// Also provides a configured WebApplicationFactory for API tests.
+/// Owns ephemeral PostgreSQL, MongoDB replica-set and RabbitMQ Testcontainers.
+/// Random host ports and container-owned storage isolate tests from local/compose databases.
 /// </summary>
 public sealed class IntegrationTestFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres;
-    private readonly MongoDbContainer _mongo;
-    private readonly RabbitMqContainer _rabbitMq;
+    private IHost? _host;
     private IServiceProvider? _serviceProvider;
     private WebApplicationFactory<Program>? _webAppFactory;
 
-    public IntegrationTestFixture()
-    {
-        _postgres = new PostgreSqlBuilder()
-            .WithImage("postgres:16-alpine")
-            .WithDatabase("lozef")
-            .WithUsername("lozef")
-            .WithPassword("lozef")
-            .WithPortBinding(5432, true)
-            .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(5432))
-            .Build();
-
-        _mongo = new MongoDbBuilder()
-            .WithImage("mongo:7-jammy")
-            .WithPortBinding(27017, true)
-            .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(27017))
-            .Build();
-
-        _rabbitMq = new RabbitMqBuilder()
-            .WithImage("rabbitmq:3.13-management-alpine")
-            .WithPortBinding(5672, true)
-            .WithPortBinding(15672, true)
-            .WithUsername("lozef")
-            .WithPassword("lozef")
-            .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(5672))
-            .Build();
-    }
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder()
+        .WithImage("postgres:17.6-alpine")
+        .WithDatabase("catalog").WithUsername("catalog").WithPassword("catalog")
+        .Build();
+    private readonly MongoDbContainer _mongo = new MongoDbBuilder()
+        .WithImage("mongo:8.0.15")
+        .WithReplicaSet("rs0")
+        .Build();
+    private readonly RabbitMqContainer _rabbit = new RabbitMqBuilder()
+        .WithImage("rabbitmq:4.1.4-management-alpine")
+        .WithUsername("catalog").WithPassword("catalog")
+        .WithEnvironment("RABBITMQ_DEFAULT_VHOST", "catalog")
+        .Build();
 
     public string PostgreSqlConnectionString => _postgres.GetConnectionString();
 
-    public string MongoDbConnectionString => _mongo.GetConnectionString();
+    public string MongoDbConnectionString => new MongoUrlBuilder(_mongo.GetConnectionString())
+    {
+        DatabaseName = "catalog",
+        AuthenticationSource = "admin",
+        DirectConnection = true
+    }.ToString();
 
-    public string RabbitMqConnectionString => _rabbitMq.GetConnectionString();
+    public string RabbitMqConnectionString => _rabbit.GetConnectionString();
 
-    public string RabbitMqHost => _rabbitMq.Hostname;
+    public string RabbitMqHost => _rabbit.Hostname;
 
-    public int RabbitMqPort => _rabbitMq.GetMappedPublicPort(5672);
+    public int RabbitMqPort => _rabbit.GetMappedPublicPort(5672);
 
     public IServiceProvider ServiceProvider => _serviceProvider ?? throw new InvalidOperationException("Fixture not initialized. Call InitializeAsync first.");
 
@@ -81,37 +73,79 @@ public sealed class IntegrationTestFixture : IAsyncLifetime
         return client;
     }
 
+    /// <summary>
+    /// Cleans test data from PostgreSQL for test isolation.
+    /// MongoDB documents are retained here; callers needing a clean Mongo collection
+    /// must clean it explicitly within this fixture's owned database.
+    /// </summary>
+    public async Task CleanDatabasesAsync(CancellationToken ct = default)
+    {
+        using var scope = _serviceProvider!.CreateScope();
+
+        // Clean PostgreSQL tables (in dependency order)
+        var dbContext = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+        var tables = new[]
+        {
+            "consumer_receipts",
+            "transport_handoff_receipts",
+            "department_work_items",
+            "dispatches",
+            "event_handoffs",
+            "contacts",
+            "processing_operations"
+        };
+        
+        foreach (var table in tables)
+        {
+            try
+            {
+                await dbContext.Database.ExecuteSqlRawAsync($"TRUNCATE TABLE {table} RESTART IDENTITY CASCADE", ct);
+            }
+            catch
+            {
+                // Table might not exist or have dependencies, ignore
+            }
+        }
+        
+        // Re-seed reference data
+        await EnsureSeedDataAsync(dbContext);
+        await dbContext.SaveChangesAsync(ct);
+    }
+
     public async Task InitializeAsync()
     {
-        await Task.WhenAll(
-            _postgres.StartAsync(),
-            _mongo.StartAsync(),
-            _rabbitMq.StartAsync());
+        await Task.WhenAll(_postgres.StartAsync(), _mongo.StartAsync(), _rabbit.StartAsync());
 
-        // Build configuration for test containers using actual container connection info
+        // All connection details come exclusively from containers owned by this fixture.
         var testConfig = BuildTestConfiguration(
-            _postgres.GetConnectionString(),
-            _mongo.GetConnectionString(),
-            _rabbitMq.Hostname,
-            _rabbitMq.GetMappedPublicPort(5672));
+            PostgreSqlConnectionString,
+            MongoDbConnectionString,
+            RabbitMqHost,
+            RabbitMqPort);
 
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(testConfig)
             .Build();
 
-        var services = new ServiceCollection();
+        // Build and start Wolverine host so outbox/publisher works
+        _host = new HostBuilder()
+            .ConfigureServices(services =>
+            {
+                services.AddCatalogInfrastructure(configuration);
+                services.Configure<WolverineOptions>(o => o.Durability.Mode = DurabilityMode.Solo);
+            })
+            .Build();
 
-        // Configure infrastructure with test containers
-        services.AddCatalogInfrastructure(configuration);
+        await _host.StartAsync();
 
-        _serviceProvider = services.BuildServiceProvider();
+        _serviceProvider = _host.Services;
 
         // Ensure database is created and migrations applied
         using var scope = _serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
         await dbContext.Database.MigrateAsync();
 
-        // Ensure seed data exists (in case migrations didn't apply seed data in test containers)
+        // Ensure seed data exists (in case migrations didn't apply seed data)
         await EnsureSeedDataAsync(dbContext);
 
         // Create WebApplicationFactory with test configuration
@@ -137,13 +171,13 @@ public sealed class IntegrationTestFixture : IAsyncLifetime
         return new Dictionary<string, string?>
         {
             ["ConnectionStrings:PostgreSQL"] = pgConnectionString,
-            ["ConnectionStrings:MongoDB"] = mongoConnectionString + (mongoConnectionString.Contains('?') ? "&" : "?") + "uuidRepresentation=standard",
+            ["ConnectionStrings:MongoDB"] = mongoConnectionString,
             ["Messaging:Transport"] = "RabbitMQ",
             ["Messaging:RabbitMQ:Host"] = rabbitHost,
             ["Messaging:RabbitMQ:Port"] = rabbitPort.ToString(),
-            ["Messaging:RabbitMQ:Username"] = "lozef",
-            ["Messaging:RabbitMQ:Password"] = "lozef",
-            ["Messaging:RabbitMQ:VirtualHost"] = "/",
+            ["Messaging:RabbitMQ:Username"] = "catalog",
+            ["Messaging:RabbitMQ:Password"] = "catalog",
+            ["Messaging:RabbitMQ:VirtualHost"] = "catalog",
             ["Messaging:Topology:Defaults:ExchangeType"] = "direct",
             ["Messaging:Topology:Defaults:ExchangeDurable"] = "true",
             ["Messaging:Topology:Defaults:QueueDurable"] = "true",
@@ -169,6 +203,7 @@ public sealed class IntegrationTestFixture : IAsyncLifetime
             ["Messaging:Topology:Exchanges:2:Type"] = "direct",
             ["Messaging:Topology:Exchanges:2:Durable"] = "true",
             ["Messaging:Topology:Stores:catalog-events:Collection"] = "catalog_events",
+            ["Messaging:Topology:Stores:catalog-handoff:Collection"] = "handoff_documents",
             ["Messaging:Topology:Queues:0:Name"] = "catalog.classify",
             ["Messaging:Topology:Queues:0:Durable"] = "true",
             ["Messaging:Topology:Queues:0:Type"] = "quorum",
@@ -217,8 +252,6 @@ public sealed class IntegrationTestFixture : IAsyncLifetime
             ["Messaging:Topology:Routes:2:Exchange"] = "catalog.events",
             ["Messaging:Topology:Routes:2:RoutingKey"] = "contact.failed",
             ["Messaging:Topology:Routes:2:PublisherConfirms"] = "true",
-            ["Messaging:Topology:Stores:events:Collection"] = "event_documents",
-            ["Messaging:Topology:Stores:handoff:Collection"] = "handoff_documents",
             ["Messaging:Topology:Handlers:0"] = "classify",
             ["Messaging:Topology:Handlers:1"] = "dispatch",
             ["Messaging:Topology:Handlers:2"] = "failures",
@@ -237,15 +270,20 @@ public sealed class IntegrationTestFixture : IAsyncLifetime
             await _webAppFactory.DisposeAsync();
         }
 
-        if (_serviceProvider is IAsyncDisposable asyncDisposable)
+        if (_host is not null)
+        {
+            await _host.StopAsync();
+            _host.Dispose();
+        }
+        else if (_serviceProvider is IAsyncDisposable asyncDisposable)
             await asyncDisposable.DisposeAsync();
         else if (_serviceProvider is IDisposable disposable)
             disposable.Dispose();
 
         await Task.WhenAll(
-            _postgres.DisposeAsync().AsTask(),
+            _rabbit.DisposeAsync().AsTask(),
             _mongo.DisposeAsync().AsTask(),
-            _rabbitMq.DisposeAsync().AsTask());
+            _postgres.DisposeAsync().AsTask());
     }
 
     private static async Task EnsureSeedDataAsync(CatalogDbContext dbContext)
@@ -281,7 +319,7 @@ public sealed class IntegrationTestFixture : IAsyncLifetime
 }
 
 /// <summary>
-/// Collection fixture for xUnit to share containers across test classes.
+/// Collection fixture for xUnit to share the isolated stack across test classes.
 /// </summary>
 [CollectionDefinition("IntegrationTests")]
 public class IntegrationTestCollection : ICollectionFixture<IntegrationTestFixture> { }

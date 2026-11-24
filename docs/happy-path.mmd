@@ -1,0 +1,57 @@
+```mermaid
+flowchart TD
+    classDef startEnd fill:#e8f5e9,stroke:#2e7d32,stroke-width:3px,color:#1b5e20
+    classDef process fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
+    classDef decision fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100
+    classDef external fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#4a148c
+    classDef success fill:#e0f2f1,stroke:#00695c,stroke-width:3px,color:#004d40
+
+    %% HAPPY PATH SIMPLIFICADO
+    Cliente[("Cliente\nvia Chat")]:::external
+    Inicio((Início)):::startEnd
+    
+    Receber[Receber mensagem\nvalidar 1-10k chars]:::process
+    Idempotencia{Novo contato?}:::decision
+    GerarProtocolo[Gerar protocolo único\n+ timestamp com fuso]:::process
+    Salvar[Salvar: RECEBIDO]:::process
+    RetornarProtocolo[Retornar 202 Accepted\n+ protocolo]:::process
+    
+    Queue[(Fila de Análise)]:::storage
+    Worker[Worker pega da fila]:::process
+    AtualizarAnalise[UPDATE: EM_ANALISE]:::process
+    
+    Catalogo[(CatalogSnapshot\nPublicado)]:::catalog
+    Normalizar[Normalizar cópia do texto]:::process
+    BuscarCandidatos[Buscar top-K candidatos]:::process
+    ClassificarIA[Classificar com IA\n(semântica + sinônimos + contexto)]:::external
+    
+    Valido{Classificação\nválida e confiante?}:::decision
+    SalvarClassificacao[Salvar Classificação\n(categoria, prioridade, assunto)]:::process
+    ValidarDepto{Categoria →\nDepto ativo?}:::decision
+    CriarEncaminhamento[Criar Encaminhamento\núnico (idempotente)]:::process
+    Disponibilizar[Publicar na fila\ndo Departamento]:::process
+    Confirmar[UPDATE: ENCAMINHADO]:::process
+    
+    Depto[("Departamento\nResponsável")]:::external
+    Fim((Fim:\nEncaminhado)):::success
+
+    %% Conexões
+    Cliente --> Inicio --> Receber --> Idempotencia
+    Idempotencia -- Sim --> GerarProtocolo --> Salvar --> RetornarProtocolo
+    Idempotencia -- Não (mesmo conteúdo) --> RetornarProtocolo
+    RetornarProtocolo --> Queue
+    Queue --> Worker --> AtualizarAnalise
+    AtualizarAnalise --> Catalogo
+    Catalogo --> Normalizar --> BuscarCandidatos --> ClassificarIA
+    ClassificarIA --> Valido
+    Valido -- Sim --> SalvarClassificacao --> ValidarDepto
+    ValidarDepto -- Sim --> CriarEncaminhamento --> Disponibilizar --> Confirmar
+    Confirmar --> Depto --> Fim
+
+    %% Anotações de SLA
+    SLA1[SLA: < 2s\n(assinado pelo recebimento)]:::success
+    SLA2[SLA: < 30s\n(assinado pela disponibilização)]:::success
+    
+    RetornarProtocolo -.-> SLA1
+    Confirmar -.-> SLA2
+```

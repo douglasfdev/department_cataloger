@@ -31,8 +31,6 @@ public sealed class MongoEventDocumentStore : IEventDocumentStore
     private readonly IMongoClient _client;
     private readonly MessagingTopologyOptions _topology;
     private readonly ConcurrentDictionary<string, Task> _indexes = new(StringComparer.Ordinal);
-    private static bool _guidSerializerRegistered = false;
-    private static readonly object _guidSerializerLock = new();
 
     public MongoEventDocumentStore(
         IMongoClient client,
@@ -43,15 +41,8 @@ public sealed class MongoEventDocumentStore : IEventDocumentStore
         _database = database ?? throw new ArgumentNullException(nameof(database));
         _topology = topologyOptions?.Value ?? new MessagingTopologyOptions();
 
-        // Register Standard Guid representation serializer (idempotent, thread-safe)
-        lock (_guidSerializerLock)
-        {
-            if (!_guidSerializerRegistered)
-            {
-                BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
-                _guidSerializerRegistered = true;
-            }
-        }
+        // Register Standard Guid representation serializer (idempotent)
+        BsonSerializer.TryRegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
     }
 
     public async Task<DocumentStoreOutcome> StoreAsync<T>(
@@ -231,6 +222,13 @@ public sealed class MongoEventDocumentStore : IEventDocumentStore
         else if (string.Equals(storeAlias, DefaultStoreAlias, StringComparison.OrdinalIgnoreCase))
         {
             collectionName = DefaultCollectionName;
+        }
+        else if (string.Equals(storeAlias, "catalog-handoff", StringComparison.OrdinalIgnoreCase)
+            && _topology.Stores.TryGetValue("catalog-handoff", out var handoffStore)
+            && !string.IsNullOrWhiteSpace(handoffStore.Collection))
+        {
+            collectionName = handoffStore.Collection;
+            databaseName = handoffStore.Database;
         }
         else
         {

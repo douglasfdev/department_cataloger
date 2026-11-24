@@ -15,6 +15,7 @@ namespace LozefMesageCatalogService.Adapter.Infrastructure.Messaging;
 /// Transaction is managed by the caller (Wolverine handler context via EventDocumentReferenceHandler).
 /// Revalidates contact/catalog versions and applies effects atomically with consumer receipt.
 /// </summary>
+[Wolverine.Attributes.WolverineIgnore]
 public sealed class CatalogEventHandlers(
     IUnitOfWork unitOfWork,
     IEventDocumentStore documentStore,
@@ -37,7 +38,7 @@ public sealed class CatalogEventHandlers(
         CatalogEventTypes.ManualReviewCompleted
     };
 
-    public async Task HandleAsync(EventDocumentReference reference, CancellationToken ct = default)
+    public async Task HandleAsync(EventDocumentReference reference, JsonElement payload, CancellationToken ct = default)
     {
         if (!HandledEventTypes.Contains(reference.EventType))
         {
@@ -50,15 +51,6 @@ public sealed class CatalogEventHandlers(
 
         try
         {
-            // Retrieve the full document from MongoDB
-            var document = await documentStore.GetAsync<JsonElement>(MongoEventDocumentStore.DefaultStoreAlias, reference.EventId, ct);
-            if (document is null)
-            {
-                logger.LogWarning("Document not found for event {EventId}", reference.EventId);
-                throw new InvalidOperationException($"Document not found: {reference.EventId}");
-            }
-
-            var payload = document.Payload;
             var contactId = payload.TryGetProperty("contactId", out var cidProp) && cidProp.TryGetGuid(out var cid)
                 ? cid
                 : reference.CorrelationId;

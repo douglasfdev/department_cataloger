@@ -125,6 +125,10 @@ public sealed class MongoOutboxDispatcher(
                     throw;
                 }
 
+                // Release persisted envelopes to sending agents only AFTER commit. If this
+                // fails, Wolverine's durable spool still owns delivery; never roll back a committed tx.
+                await outbox.FlushOutgoingMessagesAsync();
+
                 // Only mark handedOff after successful commit (outside transaction)
                 foreach (var (record, reference) in references)
                 {

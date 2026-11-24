@@ -1,0 +1,113 @@
+```mermaid
+stateDiagram-v2
+    %% =====================
+    %% ESTADOS DO CONTATO
+    %% =====================
+    
+    [*] --> RECEBIDO : POST /contacts\n(validação + idempotência OK)
+    
+    state RECEBIDO {
+        [*] --> AguardandoAnalise
+        AguardandoAnalise : protocolo gerado\nreceivedAt registrado\nmensagem original salva
+    }
+    
+    RECEBIDO --> EM_ANALISE : Worker inicia processamento\n(assíncrono, via fila)
+    
+    state EM_ANALISE {
+        [*] --> Normalizando
+        Normalizando --> BuscandoCandidatos
+        BuscandoCandidatos --> ClassificandoIA
+        ClassificandoIA --> ValidandoResultado
+    }
+    
+    %% Transições de sucesso da análise
+    EM_ANALISE --> AGUARDANDO_ENCAMINHAMENTO : Classificação válida\n(confiança calibrada +\ncategoria com depto ativo)
+    
+    %% Transições de falha/pendência da análise
+    EM_ANALISE --> PENDENTE_REVISAO : Classificação inválida\nOU unknown/ambiguity/\nmultiple_intents/baixa confiança\nOU categoria sem depto ativo
+    
+    EM_ANALISE --> FALHA_ISOLADA : Falha técnica +\ntentativas esgotadas\n(limite da política operacional)
+    
+    %% Retry transient
+    EM_ANALISE --> EM_ANALISE : Falha transitória +\ntentativas < limite\n(backoff + requeue)
+    
+    state AGUARDANDO_ENCAMINHAMENTO {
+        [*] --> ValidandoDestino
+        ValidandoDestino --> CriandoEncaminhamento
+        CriandoEncaminhamento --> Disponibilizando
+    }
+    
+    AGUARDANDO_ENCAMINHAMENTO --> ENCAMINHADO : Encaminhamento único\ncriado + confirmado\n(item na fila do depto)
+    
+    AGUARDANDO_ENCAMINHAMENTO --> FALHA_ISOLADA : Falha técnica no\nencaminhamento +\ntentativas esgotadas
+    
+    AGUARDANDO_ENCAMINHAMENTO --> AGUARDANDO_ENCAMINHAMENTO : Falha transitória\n+ retry com backoff
+    
+    state ENCAMINHADO {
+        [*] --> DisponivelNoDepto
+        DisponivelNoDepto : Item de trabalho único\ndisponível ao departamento\n(protocolo, classificação)
+    }
+    
+    %% Estado final - não sai mais
+    ENCAMINHADO --> [*] : (arquivado após retenção\nou encerrado pelo depto)
+    
+    %% Recuperação manual de FALHA_ISOLADA
+    FALHA_ISOLADA --> EM_ANALISE : Operador solicita\nreprocessamento\n(com justificativa)
+    
+    FALHA_ISOLADA --> PENDENTE_REVISAO : Operador faz revisão\nmanual (categoria +\nprioridade + assunto +\njustificativa)
+    
+    %% Revisão manual
+    PENDENTE_REVISAO --> AGUARDANDO_ENCAMINHAMENTO : Revisão registrada\n+ categoria válida\n+ depto ativo confirmado
+    
+    PENDENTE_REVISAO --> PENDENTE_REVISAO : Nova revisão\n(correção de categoria/\nprioridade/assunto)
+    
+    %% Notas explicativas
+    note right of RECEBIDO
+        SLA: Protocolo retornado em < 2s
+        Não aguarda classificação
+    end note
+    
+    note right of EM_ANALISE
+        Assíncrono via fila
+        Normalização só na cópia
+        IA compara: semântica, sinônimos,
+        positivos/negativos, inclusões/exclusões,
+        contexto de produto
+        Abstenção: unknown, ambiguity,
+        multiple_intents, baixa confiança
+    end note
+    
+    note right of PENDENTE_REVISAO
+        Requer operador autorizado
+        Registra: operador, instante,
+        antes/depois, justificativa
+        Não permite reclassificação
+        de contatos já ENCAMINHADO
+    end note
+    
+    note right of FALHA_ISOLADA
+        Motivo consultável
+        Histórico preservado
+        Recuperável por operador
+        Não bloqueia outros contatos
+    end note
+    
+    note right of ENCAMINHADO
+        "Encaminhado" = disponível no destino
+        NÃO = lido ou resolvido por atendente
+        Idempotência: exatamente 1 item
+        de trabalho por encaminhamento
+    end note
+    
+    %% Legenda de cores (visual)
+    classDef success fill:#e8f5e9,stroke:#2e7d32
+    classDef processing fill:#e3f2fd,stroke:#1565c0
+    classDef pending fill:#fff3e0,stroke:#ef6c00
+    classDef error fill:#ffebee,stroke:#c62828
+    classDef final fill:#f3e5f5,stroke:#7b1fa2
+    
+    class RECEBIDO,ENCAMINHADO success
+    class EM_ANALISE,AGUARDANDO_ENCAMINHAMENTO processing
+    class PENDENTE_REVISAO pending
+    class FALHA_ISOLADA error
+```

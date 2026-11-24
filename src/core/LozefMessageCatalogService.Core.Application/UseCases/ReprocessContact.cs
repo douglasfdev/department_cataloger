@@ -74,7 +74,7 @@ public sealed class ReprocessContact(
             var evt = new OutboundEvent(
                 Guid.NewGuid(), target.Id, seq, CatalogEventTypes.ManualReviewRequested,
                 CatalogEvent.CurrentSchemaVersion, now, target.Id, null,
-                JsonSerializer.SerializeToElement(new { reason = "reprocess", stage = stage.ToString() }),
+                JsonSerializer.SerializeToElement(new { contactId = target.Id, reason = "reprocess", stage = stage.ToString() }),
                 string.Empty);
             await handoffs.CreatePendingAsync(evt, ct);
 

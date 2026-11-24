@@ -1,0 +1,110 @@
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Cliente
+    participant API as "API Recebimento"
+    participant DB as "Banco de Dados"
+    participant Queue as "Fila de Análise"
+    participant Worker as "Worker Classificação"
+    participant Catalog as "Catálogo (Snapshot)"
+    participant IA as "Serviço de IA"
+    participant DeptQueue as "Fila do Departamento"
+    participant Dept as "Departamento Responsável"
+
+    %% =====================
+    %% FASE 1: RECEBIMENTO SÍNCRONO
+    %% =====================
+    rect rgb(232, 245, 233)
+        note right of Cliente: FASE 1: Recebimento Síncrono (< 2s)
+        Cliente->>API: POST /contacts\n{clientId, channel, originId, text}
+        API->>DB: Verificar idempotência\n(clientId, channel, originId)
+        alt Já existe + mesmo conteúdo
+            DB-->>API: Retornar contato existente
+            API-->>Cliente: 200 OK {protocolo, existente: true}
+        else Já existe + conteúdo diferente
+            DB-->>API: Conflito de idempotência
+            API-->>Cliente: 409 Conflict {erro: "identificador já usado"}
+        else Novo contato
+            API->>DB: INSERT Contato\n(protocolo, receivedAt, situação=RECEBIDO)
+            DB-->>API: Contato salvo
+            API->>Queue: Enviar msg para análise\n{protocolo, text, catalogVersion}
+            API-->>Cliente: 202 Accepted {protocolo}
+        end
+    end
+
+    %% =====================
+    %% FASE 2: ANÁLISE ASSÍNCRONA
+    %% =====================
+    rect rgb(227, 242, 253)
+        note right of Worker: FASE 2: Análise Assíncrona (< 30s)
+        Queue->>Worker: Consumir mensagem
+        Worker->>DB: UPDATE situação=EM_ANALISE
+        Worker->>Catalog: Obter Snapshot publicado
+        Catalog-->>Worker: Categorias, Problemas, Departamentos
+        Worker->>Worker: Normalizar texto (cópia)
+        Worker->>Catalog: Buscar candidatos (top-K lexical)
+        Catalog-->>Worker: Lista de problemas candidatos
+        Worker->>IA: Classificar\n{text, candidatos, contexto}
+        IA-->>Worker: {problemaId, prioridade, assunto, confiança}
+        
+        alt Classificação válida + confiança calibrada
+            Worker->>DB: INSERT Classificação\n+ UPDATE situação=AGUARDANDO_ENCAMINHAMENTO
+            Worker->>Catalog: Validar categoria → depto ativo
+            Catalog-->>Worker: departmentId confirmado
+            Worker->>DB: INSERT Encaminhamento (único)\n+ UPDATE situação=ENCAMINHADO
+            Worker->>DeptQueue: Publicar item de trabalho\n{protocolo, departmentId}
+            DeptQueue->>Dept: Notificar novo contato
+        else Classificação inválida / unknown / ambiguity / baixa confiança
+            Worker->>DB: UPDATE situação=PENDENTE_REVISAO\n+ registrar motivo
+        else Falha técnica (timeout, rede, IA indisponível)
+            Worker->>DB: Registrar tentativa + motivo
+            alt Tentativas < limite
+                Worker->>Queue: Reagendar com backoff
+            else Tentativas >= limite
+                Worker->>DB: UPDATE situação=FALHA_ISOLADA\n+ motivo + histórico
+            end
+        end
+    end
+
+    %% =====================
+    %% FASE 3: OPERAÇÕES MANUAIS
+    %% =====================
+    rect rgb(255, 243, 224)
+        note right of Dept: FASE 3: Operações Manuais
+        participant Operador as "Operador Autorizado"
+        
+        par Recuperação de Falha
+            Operador->>DB: Consultar FALHA_ISOLADA / PENDENTE_REVISAO
+            DB-->>Operador: Lista de contatos
+            Operador->>API: POST /contacts/{protocolo}/reprocess\n{justificativa}
+            API->>DB: Verificar permissão + estado elegível
+            API->>Queue: Reenviar para análise\n{protocolo, fromStep: "classificacao"}
+        and Revisão Manual
+            Operador->>API: POST /contacts/{protocolo}/review\n{categoria, prioridade, assunto, justificativa}
+            API->>DB: Validar categoria ativa + depto
+            API->>DB: INSERT Revisão (operador, antes/depois)
+            API->>DB: UPDATE Classificação + situação=AGUARDANDO_ENCAMINHAMENTO
+            API->>Queue: Processar encaminhamento
+        end
+    end
+
+    %% =====================
+    %% CONSULTAS
+    %% =====================
+    rect rgb(243, 229, 245)
+        note right of Cliente: Consultas (Read Models)
+        participant Atendente as "Atendente"
+        
+        par Cliente consulta próprio
+            Cliente->>API: GET /contacts/{protocolo}
+            API->>DB: Verificar ownership
+            DB-->>API: Contato + Classificação + Histórico
+            API-->>Cliente: 200 OK (dados do cliente)
+        and Atendente consulta catálogo
+            Atendente->>API: GET /catalog?depto=financeiro&prioridade=alta&page=1
+            API->>DB: Query com filtros + paginação (max 100)
+            DB-->>API: Lista de contatos
+            API-->>Atendente: 200 OK {items[], total, page}
+        end
+    end
+```

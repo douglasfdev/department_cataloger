@@ -3,6 +3,7 @@ using LozefMesageCatalogService.Adapter.Infrastructure.Configuration;
 using LozefMesageCatalogService.Adapter.Infrastructure.Messaging;
 using LozefMesageCatalogService.Adapter.Infrastructure.MongoDB;
 using LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL;
+using LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.Repositories;
 using LozefMesageCatalogService.Adapter.Infrastructure.Security;
 using LozefMessageCatalogService.Core.Application.Policies;
 using LozefMessageCatalogService.Core.Application.Ports;
@@ -43,13 +44,13 @@ public static class DependencyInjection
 
         // PostgreSQL
         var connectionString = configuration.GetConnectionString("PostgreSQL")
-            ?? "Host=localhost;Port=5432;Database=lozef;Username=lozef;Password=lozef";
+            ?? "Host=localhost;Port=5432;Database=catalog;Username=catalog;Password=catalog";
         services.AddDbContext<CatalogDbContext>(o => o.UseNpgsql(connectionString));
         services.AddScoped<IUnitOfWork, CatalogUnitOfWork>();
 
         // MongoDB
         var mongoConnection = configuration.GetConnectionString("MongoDB") ?? "mongodb://localhost:27017";
-        var mongoDatabase = configuration["Mongo:Database"] ?? "lozef_catalog";
+        var mongoDatabase = configuration["Mongo:Database"] ?? "catalog";
         services.AddSingleton<IMongoClient>(_ => new MongoClient(mongoConnection));
         services.AddSingleton(sp => sp.GetRequiredService<IMongoClient>().GetDatabase(mongoDatabase));
         services.AddScoped<IMongoEventOutbox, MongoEventOutbox>();
@@ -69,6 +70,16 @@ public static class DependencyInjection
         services.AddScoped<IEventHandoffStore, EventHandoffStore>();
         services.AddScoped<ITransportOutbox, TransportReceiptStore>();
         services.AddScoped<IConsumerReceiptRepository, ConsumerReceiptRepository>();
+
+        // DLQ Reprocess Infrastructure
+        services.AddDbContext<DlqReprocessDbContext>(o => o.UseNpgsql(connectionString));
+        services.AddScoped<IDlqReprocessConfigPort, DlqReprocessConfigRepository>();
+        services.AddScoped<IDlqReprocessAuditPort, DlqReprocessAuditRepository>();
+        services.AddScoped<IDlqReprocessLockPort, DlqReprocessLockRepository>();
+        services.AddScoped<IDlqMessageReaderPort, DlqMessageReader>();
+        services.AddScoped<IDlqMessageRepublisherPort, DlqMessageRepublisher>();
+        services.AddSingleton<IDlqReprocessMetrics, DlqReprocessMetrics>();
+        services.AddScoped<ReprocessDlqBatchUseCase>();
 
         // Core services
         services.AddSingleton<IClock, SystemClock>();
@@ -127,7 +138,7 @@ public static class DependencyInjection
         });
         services.AddSingleton<ITextNormalizer, CatalogTextNormalizer>();
         services.AddScoped<CatalogCandidateRepository>();
-        services.AddScoped<ICatalogSnapshotPort>(sp => sp.GetRequiredService<CatalogCandidateRepository>());
+        services.AddScoped<ICatalogSnapshotPort, CatalogCandidateRepository>();
         services.AddScoped<ICatalogAdministrationPort>(sp =>
             new CatalogAdministrationRepository(
                 sp.GetRequiredService<CatalogDbContext>(),

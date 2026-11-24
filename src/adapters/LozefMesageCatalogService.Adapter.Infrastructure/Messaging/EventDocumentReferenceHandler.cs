@@ -10,11 +10,10 @@ namespace LozefMesageCatalogService.Adapter.Infrastructure.Messaging;
 /// <summary>
 /// Handles EventDocumentReference by validating, retrieving the document from MongoDB,
 /// and dispatching to the appropriate handler based on event type.
-/// Owns the PostgreSQL transaction (begins, commits, rolls back on failure).
+/// Transaction is managed by Wolverine via UseEntityFrameworkCoreTransactions().
 /// Fail-closed: invalid schema, unknown types, missing documents cause retries/quarantine.
 /// </summary>
 public sealed class EventDocumentReferenceHandler(
-    IUnitOfWork unitOfWork,
     IEventDocumentStore documentStore,
     MessagingTopologyResolver topologyResolver,
     CatalogEventHandlers catalogEventHandlers,
@@ -103,17 +102,7 @@ public sealed class EventDocumentReferenceHandler(
             throw new InvalidOperationException("PayloadHash mismatch between reference and document");
         }
 
-        // 7. Own the transaction: begin, delegate to CatalogEventHandlers, commit
-        await unitOfWork.BeginTransactionAsync(ct);
-        try
-        {
-            await catalogEventHandlers.HandleAsync(reference, ct);
-            await unitOfWork.CommitAsync(ct);
-        }
-        catch
-        {
-            await unitOfWork.RollbackAsync(ct);
-            throw;
-        }
+        // 7. Delegate to CatalogEventHandlers with validated payload - Wolverine manages the transaction
+        await catalogEventHandlers.HandleAsync(reference, document.Payload, ct);
     }
 }

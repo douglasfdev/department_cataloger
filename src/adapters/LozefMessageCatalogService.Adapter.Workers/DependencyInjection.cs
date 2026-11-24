@@ -1,4 +1,5 @@
 using LozefMessageCatalogService.Adapter.Workers.Workers;
+using LozefMesageCatalogService.Adapter.Infrastructure.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -17,6 +18,7 @@ public static class DependencyInjection
         services.AddHostedService<MongoOutboxDispatcher>();
         services.AddHostedService<ProcessingScheduler>();
         services.AddHostedService<RetentionWorker>();
+        services.AddHostedService<DlqReprocessWorker>();
         return services;
     }
 }

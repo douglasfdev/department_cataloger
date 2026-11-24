@@ -16,8 +16,8 @@ public sealed class RabbitMqFixture : IAsyncLifetime
             .WithImage("rabbitmq:3.13-management-alpine")
             .WithPortBinding(5672, true)
             .WithPortBinding(15672, true)
-            .WithUsername("lozef")
-            .WithPassword("lozef")
+            .WithUsername("catalog")
+            .WithPassword("catalog")
             .Build();
     }
 

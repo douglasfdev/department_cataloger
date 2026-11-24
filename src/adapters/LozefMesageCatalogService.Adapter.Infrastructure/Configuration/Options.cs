@@ -31,9 +31,9 @@ public sealed class RabbitMqOptions
 {
     public string Host { get; set; } = "localhost";
     public int Port { get; set; } = 5672;
-    public string Username { get; set; } = "lozef";
-    public string Password { get; set; } = "lozef";
-    public string VirtualHost { get; set; } = "lozef";
+    public string Username { get; set; } = "catalog";
+    public string Password { get; set; } = "catalog";
+    public string VirtualHost { get; set; } = "catalog";
     public bool PublisherConfirms { get; set; } = true;
 }
 
