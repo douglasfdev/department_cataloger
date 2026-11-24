@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "catalog_message arguments",
+  "description": "Schema base. Na chamada real substituir category por enum de categorias ativas mais null. Servidor valida catálogo novamente e anexa dateTime/departmentId.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["category", "priority", "assunto", "needsReview"],
+  "properties": {
+    "category": { "type": ["string", "null"] },
+    "priority": { "type": "string", "enum": ["low", "normal", "high", "urgent"] },
+    "assunto": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "needsReview": { "type": "boolean" }
+  }
+}

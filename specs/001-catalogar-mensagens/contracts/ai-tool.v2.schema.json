@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "catalog_message v2 arguments",
+  "description": "Schema estrito v2 para tool catalog_message. Inclui catalogVersion, problemId (nullable), category (allowlist), priority, assunto, needsReview, confidence, reasonCode. additionalProperties=false. Coerência obrigatória entre campos. v1 legada mantida para compatibilidade durante transição; v1 não pode ser promovida silenciosamente a v2 confiável.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["catalogVersion", "category", "priority", "assunto", "needsReview", "confidence", "reasonCode"],
+  "properties": {
+    "catalogVersion": {
+      "type": "string",
+      "description": "Versão semântica do snapshot do catálogo usado na classificação (ex: '2.1.0'). Deve corresponder ao snapshot enviado no prompt.",
+      "minLength": 1,
+      "maxLength": 50
+    },
+    "problemId": {
+      "type": ["string", "null"],
+      "description": "UUID do problema selecionado (CatalogProblem.Id). Null quando needsReview=true ou categoria não mapeia a problema único. Deve pertencer à allowlist do snapshot enviado.",
+      "format": "uuid"
+    },
+    "category": {
+      "type": ["string", "null"],
+      "description": "Código da categoria (Category.Code). Null permitido apenas quando needsReview=true. Deve pertencer à allowlist do snapshot enviado.",
+      "maxLength": 50
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["low", "normal", "high", "urgent"],
+      "description": "Prioridade da classificação."
+    },
+    "assunto": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Assunto resumido (trimado, 1-200 chars)."
+    },
+    "needsReview": {
+      "type": "boolean",
+      "description": "True quando classificação inconclusiva (unknown, ambiguity, multiple_intents, baixa confiança, candidato inseguro, schema inválido). Se true, category/problemId podem ser null."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Confiança calibrada da decisão (0.0 a 1.0). Não é probabilidade validada; usada para auditoria e calibração futura. Obrigatório mesmo quando needsReview=true."
+    },
+    "reasonCode": {
+      "type": "string",
+      "enum": [
+        "classified",
+        "unknown",
+        "ambiguity",
+        "multiple_intents",
+        "low_confidence",
+        "insufficient_context",
+        "candidate_truncated",
+        "candidate_absent",
+        "schema_invalid",
+        "injection_detected",
+        "extras_rejected",
+        "allowlist_violation",
+        "incoherent_fields"
+      ],
+      "description": "Código de motivo padronizado para auditoria e roteamento de revisão. 'classified' apenas quando needsReview=false e decisão segura."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "needsReview": { "const": false } } },
+      "then": {
+        "properties": {
+          "category": { "type": "string", "minLength": 1 },
+          "problemId": { "type": "string", "format": "uuid" },
+          "reasonCode": { "const": "classified" }
+        },
+        "required": ["category", "problemId"]
+      },
+      "else": {
+        "properties": {
+          "reasonCode": { "not": { "const": "classified" } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "category": { "type": "string" } } },
+      "then": { "properties": { "problemId": { "type": "string", "format": "uuid" } } }
+    }
+  ]
+}

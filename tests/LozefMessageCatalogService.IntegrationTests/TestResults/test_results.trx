@@ -1,0 +1,818 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="46ab949a-76e0-4601-a2a3-54e775a94c8c" name="User@DESKTOP-KA86537 2026-11-23 15:53:42" runUser="DESKTOP-KA86537\User" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-11-23T15:53:42.5987675-03:00" queuing="2026-11-23T15:53:42.5987679-03:00" start="2026-11-23T15:53:28.5250793-03:00" finish="2026-11-23T15:53:44.3598591-03:00" />
+  <TestSettings name="default" id="8ecfafac-57b4-4343-9526-366f41f47810">
+    <Deployment runDeploymentRoot="User_DESKTOP-KA86537_2026-11-23_15_53_42" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="a17b5575-6858-47bd-b046-e5101ae02956" testId="6ddc5e2e-6d5d-ed96-4ed8-a6a2e05a74d6" testName="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContacts_WithCursor_ShouldReturnPaginatedResults" computerName="DESKTOP-KA86537" duration="00:00:00.0316505" startTime="2026-11-23T15:53:43.6863516-03:00" endTime="2026-11-23T15:53:43.6863518-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a17b5575-6858-47bd-b046-e5101ae02956">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected response.StatusCode to be HttpStatusCode.OK {value: 200}, but found HttpStatusCode.Unauthorized {value: 401}.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+   at FluentAssertions.Primitives.EnumAssertions`2.Be(TEnum expected, String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContacts_WithCursor_ShouldReturnPaginatedResults() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs:line 123&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4a3344cf-f1c6-4670-9c32-c80e34073316" testId="2aa35212-e587-d55b-1d99-f7bce7a46a9e" testName="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.FindByIdentityAsync_ExistingIdentity_ShouldReturnContact" computerName="DESKTOP-KA86537" duration="00:00:00.0252873" startTime="2026-11-23T15:53:42.4752509-03:00" endTime="2026-11-23T15:53:42.4752511-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4a3344cf-f1c6-4670-9c32-c80e34073316" />
+    <UnitTestResult executionId="5cf28567-386e-41a4-9787-3e7c81fc28c0" testId="9784e15f-9604-9a77-6905-57622b6b66b1" testName="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetEnabledCategoriesAsync_ShouldReturnEnabledCategories" computerName="DESKTOP-KA86537" duration="00:00:00.0245128" startTime="2026-11-23T15:53:42.5334025-03:00" endTime="2026-11-23T15:53:42.5334027-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5cf28567-386e-41a4-9787-3e7c81fc28c0">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected categories not to be empty.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+   at FluentAssertions.Execution.GivenSelector`1.FailWith(String message, Object[] args)&#xD;
+   at FluentAssertions.Execution.GivenSelector`1.FailWith(String message)&#xD;
+   at FluentAssertions.Collections.GenericCollectionAssertions`3.NotBeEmpty(String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetEnabledCategoriesAsync_ShouldReturnEnabledCategories() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\DepartmentRepositoryTests.cs:line 78&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="fe30e1b7-ff8f-4f6a-9b17-bcaec3633e0a" testId="63282f8b-677c-70a5-633a-bc103064a7af" testName="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContact_ExistingId_ShouldReturnContact" computerName="DESKTOP-KA86537" duration="00:00:00.0276174" startTime="2026-11-23T15:53:43.6270814-03:00" endTime="2026-11-23T15:53:43.6270815-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fe30e1b7-ff8f-4f6a-9b17-bcaec3633e0a">
+      <Output>
+        <ErrorInfo>
+          <Message>System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.</Message>
+          <StackTrace>   at System.Text.Json.JsonElement.GetProperty(String propertyName)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContact_ExistingId_ShouldReturnContact() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs:line 147&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="314b2508-5b76-48e5-8165-48c48e159586" testId="70e88449-9084-00dd-9ce5-2456d5146fbf" testName="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.CategoryEnabledAsync_EnabledCategory_ShouldReturnTrue" computerName="DESKTOP-KA86537" duration="00:00:00.0296344" startTime="2026-11-23T15:53:42.5874959-03:00" endTime="2026-11-23T15:53:42.5874961-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="314b2508-5b76-48e5-8165-48c48e159586">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected enabled to be True, but found False.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+   at FluentAssertions.Primitives.BooleanAssertions`1.BeTrue(String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.CategoryEnabledAsync_EnabledCategory_ShouldReturnTrue() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\DepartmentRepositoryTests.cs:line 68&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6a1b2f90-6713-4485-84f4-f73b32fca7b4" testId="3301f027-f5e7-5b89-0fb7-2b0f58ff5791" testName="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetByCodeAsync_ExistingCode_ShouldReturnDepartment" computerName="DESKTOP-KA86537" duration="00:00:00.0053900" startTime="2026-11-23T15:53:42.5699591-03:00" endTime="2026-11-23T15:53:42.5699593-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6a1b2f90-6713-4485-84f4-f73b32fca7b4">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected found not to be &lt;null&gt;.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.NotBeNull(String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetByCodeAsync_ExistingCode_ShouldReturnDepartment() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\DepartmentRepositoryTests.cs:line 46&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="15bbe763-5342-4fc1-a5ef-6542bdf871af" testId="0650ae2e-3be9-b47f-062c-01b3029387c6" testName="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetByIdAsync_ExistingDepartment_ShouldReturnDepartment" computerName="DESKTOP-KA86537" duration="00:00:00.0168852" startTime="2026-11-23T15:53:42.5509503-03:00" endTime="2026-11-23T15:53:42.5509505-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="15bbe763-5342-4fc1-a5ef-6542bdf871af">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected dept not to be &lt;null&gt;.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.NotBeNull(String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetByIdAsync_ExistingDepartment_ShouldReturnDepartment() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\DepartmentRepositoryTests.cs:line 27&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="d7c1fed4-3968-4ced-a204-91cd8b50b8e8" testId="ac4723a9-ea5b-c5df-07ac-d9341f17f616" testName="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_ValidRequest_ShouldReturnCreated" computerName="DESKTOP-KA86537" duration="00:00:00.0046299" startTime="2026-11-23T15:53:43.6542089-03:00" endTime="2026-11-23T15:53:43.6542091-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d7c1fed4-3968-4ced-a204-91cd8b50b8e8">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected response.StatusCode to be HttpStatusCode.Created {value: 201}, but found HttpStatusCode.Unauthorized {value: 401}.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+   at FluentAssertions.Primitives.EnumAssertions`2.Be(TEnum expected, String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_ValidRequest_ShouldReturnCreated() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs:line 41&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="49e80a87-a5a6-40db-a887-fee80fd2f002" testId="ee512763-901f-0e89-0d13-38251eba5b42" testName="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.GetByIdAsync_NonExistentContact_ShouldReturnNull" computerName="DESKTOP-KA86537" duration="00:00:00.0044087" startTime="2026-11-23T15:53:42.5034570-03:00" endTime="2026-11-23T15:53:42.5034572-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="49e80a87-a5a6-40db-a887-fee80fd2f002" />
+    <UnitTestResult executionId="1357bc10-bb1f-49de-8b97-0c3606720ad2" testId="8c0eaee2-d95c-3be5-69d3-53677507e42b" testName="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.CreateAsync_DuplicateContact_ShouldReturnExisting" computerName="DESKTOP-KA86537" duration="00:00:00.0197177" startTime="2026-11-23T15:53:42.4978314-03:00" endTime="2026-11-23T15:53:42.4978316-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1357bc10-bb1f-49de-8b97-0c3606720ad2">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected result.Contact.Id to be {401ad843-b0cc-44d8-8924-9a36db9f953a}, but found {a65f6f28-6bc0-4500-8a8f-7a10f3177864}.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+   at FluentAssertions.Primitives.GuidAssertions`1.Be(Guid expected, String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.CreateAsync_DuplicateContact_ShouldReturnExisting() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\ContactRepositoryTests.cs:line 59&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7e7396f8-70ae-4ead-8b57-331170bfebf2" testId="87a1f1df-0089-21af-79cc-790abacf6d82" testName="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetDepartments_ShouldReturnDepartments" computerName="DESKTOP-KA86537" duration="00:00:00.0105028" startTime="2026-11-23T15:53:43.5989483-03:00" endTime="2026-11-23T15:53:43.5989485-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7e7396f8-70ae-4ead-8b57-331170bfebf2">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected response.StatusCode to be HttpStatusCode.OK {value: 200}, but found HttpStatusCode.NotFound {value: 404}.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+   at FluentAssertions.Primitives.EnumAssertions`2.Be(TEnum expected, String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetDepartments_ShouldReturnDepartments() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs:line 176&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3e25f392-4094-4e9e-9090-8aca7ad98aaf" testId="fedac477-769b-9c53-89f1-c3e3f0421851" testName="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContact_NonExistentId_ShouldReturnNotFound" computerName="DESKTOP-KA86537" duration="00:00:00.0151208" startTime="2026-11-23T15:53:43.6432661-03:00" endTime="2026-11-23T15:53:43.6432663-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3e25f392-4094-4e9e-9090-8aca7ad98aaf">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected response.StatusCode to be HttpStatusCode.NotFound {value: 404}, but found HttpStatusCode.Unauthorized {value: 401}.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+   at FluentAssertions.Primitives.EnumAssertions`2.Be(TEnum expected, String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContact_NonExistentId_ShouldReturnNotFound() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs:line 166&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3fdc0a74-e531-40ca-b707-97bfcd3009a8" testId="77823727-cab4-a135-67dd-db4fb4cdddd2" testName="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.GetByIdAsync_ExistingContact_ShouldReturnContact" computerName="DESKTOP-KA86537" duration="00:00:00.7047880" startTime="2026-11-23T15:53:42.2343152-03:00" endTime="2026-11-23T15:53:42.2343536-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3fdc0a74-e531-40ca-b707-97bfcd3009a8" />
+    <UnitTestResult executionId="dfdd0ff7-c255-4a9d-b386-ac43439ca380" testId="b5730bf5-734c-0945-8f07-c94ee6df093e" testName="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_SameIdentityDifferentContent_ShouldReturnConflict" computerName="DESKTOP-KA86537" duration="00:00:00.7718829" startTime="2026-11-23T15:53:43.5852463-03:00" endTime="2026-11-23T15:53:43.5852465-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="dfdd0ff7-c255-4a9d-b386-ac43439ca380">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected response.StatusCode to be HttpStatusCode.Conflict {value: 409}, but found HttpStatusCode.Unauthorized {value: 401}.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+   at FluentAssertions.Primitives.EnumAssertions`2.Be(TEnum expected, String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_SameIdentityDifferentContent_ShouldReturnConflict() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs:line 100&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7c47ce72-4345-4e86-b6be-ea81ade0912a" testId="5598f879-66c3-f156-5810-d9056ac7afd6" testName="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.TryUpdateAsync_ExistingContact_ShouldPersistChanges" computerName="DESKTOP-KA86537" duration="00:00:00.0180460" startTime="2026-11-23T15:53:42.2886635-03:00" endTime="2026-11-23T15:53:42.2886637-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7c47ce72-4345-4e86-b6be-ea81ade0912a" />
+    <UnitTestResult executionId="7904ac46-9774-433d-b16e-a636ff2d9070" testId="b7448d11-8f88-6992-0d96-7136e60d957e" testName="LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests.RescheduleAsync_ClaimedEvent_ShouldReschedule" computerName="DESKTOP-KA86537" duration="00:00:00.0149758" startTime="2026-11-23T15:53:42.7871798-03:00" endTime="2026-11-23T15:53:42.7871800-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7904ac46-9774-433d-b16e-a636ff2d9070" />
+    <UnitTestResult executionId="b545a6bb-47bd-4385-a285-151c4ea794e9" testId="d572a985-0bec-3ddc-5a4a-58bf0cf324df" testName="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetCategoryAsync_ExistingCategory_ShouldReturnCategory" computerName="DESKTOP-KA86537" duration="00:00:00.0155037" startTime="2026-11-23T15:53:42.6059363-03:00" endTime="2026-11-23T15:53:42.6059367-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b545a6bb-47bd-4385-a285-151c4ea794e9">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected category not to be &lt;null&gt;.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.NotBeNull(String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetCategoryAsync_ExistingCategory_ShouldReturnCategory() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\DepartmentRepositoryTests.cs:line 57&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3da5abc7-4306-4e48-ad7f-aa6953319ef5" testId="89a2309d-b337-f3fb-eff5-618ab8f595af" testName="LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests.CreatePendingAsync_NewEvent_ShouldReturnEventId" computerName="DESKTOP-KA86537" duration="00:00:00.0072584" startTime="2026-11-23T15:53:42.8111007-03:00" endTime="2026-11-23T15:53:42.8111011-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3da5abc7-4306-4e48-ad7f-aa6953319ef5" />
+    <UnitTestResult executionId="c1dbf519-c18f-4d0b-9649-943e1b218225" testId="efbade10-94e0-e657-916f-d40b5a10e163" testName="LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests.MarkTransferredAsync_ClaimedEvent_ShouldMarkAsTransferred" computerName="DESKTOP-KA86537" duration="00:00:00.1677398" startTime="2026-11-23T15:53:42.7717696-03:00" endTime="2026-11-23T15:53:42.7717705-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c1dbf519-c18f-4d0b-9649-943e1b218225" />
+    <UnitTestResult executionId="6b19c4d9-30b5-422f-9c19-c19948ced323" testId="f7a664bd-3f75-2af8-b5a5-3c1b438c94f4" testName="LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests.ClaimBatchAsync_PendingEvents_ShouldReturnEvents" computerName="DESKTOP-KA86537" duration="00:00:00.0152314" startTime="2026-11-23T15:53:42.8046184-03:00" endTime="2026-11-23T15:53:42.8046187-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6b19c4d9-30b5-422f-9c19-c19948ced323">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected claimed.First().Attempts to be 1, but found 0 (difference of -1).</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests.ClaimBatchAsync_PendingEvents_ShouldReturnEvents() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\EventHandoffStoreTests.cs:line 74&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="31f5884c-c270-4711-93f3-68374ad06e5b" testId="4ffc8a30-e82c-10ab-dc59-79ec22398e91" testName="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_DuplicateRequest_ShouldReturnExisting" computerName="DESKTOP-KA86537" duration="00:00:00.0047676" startTime="2026-11-23T15:53:43.6487383-03:00" endTime="2026-11-23T15:53:43.6487385-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="31f5884c-c270-4711-93f3-68374ad06e5b">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected response1.StatusCode to be HttpStatusCode.Created {value: 201}, but found HttpStatusCode.Unauthorized {value: 401}.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+   at FluentAssertions.Primitives.EnumAssertions`2.Be(TEnum expected, String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_DuplicateRequest_ShouldReturnExisting() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs:line 64&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="17ade2da-6c38-4279-b399-fe31afe01395" testId="74df7a1f-1344-1c0c-9cc3-caa2973bb96e" testName="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.NextSequenceAsync_ShouldReturnIncrementingSequences" computerName="DESKTOP-KA86537" duration="00:00:00.1539940" startTime="2026-11-23T15:53:42.4565537-03:00" endTime="2026-11-23T15:53:42.4565539-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="17ade2da-6c38-4279-b399-fe31afe01395">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected seq2 to be 2UL, but found 1UL.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+   at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.NextSequenceAsync_ShouldReturnIncrementingSequences() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\ContactRepositoryTests.cs:line 153&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c25d77b5-6a19-4d57-b6cb-d7f6065133a9" testId="24b9786e-b9ba-0dd4-225d-8bf25c8a63cf" testName="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.CreateAsync_NewContact_ShouldPersistAndReturnCreated" computerName="DESKTOP-KA86537" duration="00:00:00.0324103" startTime="2026-11-23T15:53:42.2702688-03:00" endTime="2026-11-23T15:53:42.2702692-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c25d77b5-6a19-4d57-b6cb-d7f6065133a9" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContacts_WithCursor_ShouldReturnPaginatedResults" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="6ddc5e2e-6d5d-ed96-4ed8-a6a2e05a74d6">
+      <Execution id="a17b5575-6858-47bd-b046-e5101ae02956" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests" name="GetContacts_WithCursor_ShouldReturnPaginatedResults" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.CreateAsync_DuplicateContact_ShouldReturnExisting" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="8c0eaee2-d95c-3be5-69d3-53677507e42b">
+      <Execution id="1357bc10-bb1f-49de-8b97-0c3606720ad2" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests" name="CreateAsync_DuplicateContact_ShouldReturnExisting" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests.CreatePendingAsync_NewEvent_ShouldReturnEventId" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="89a2309d-b337-f3fb-eff5-618ab8f595af">
+      <Execution id="3da5abc7-4306-4e48-ad7f-aa6953319ef5" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests" name="CreatePendingAsync_NewEvent_ShouldReturnEventId" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_DuplicateRequest_ShouldReturnExisting" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="4ffc8a30-e82c-10ab-dc59-79ec22398e91">
+      <Execution id="31f5884c-c270-4711-93f3-68374ad06e5b" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests" name="PostContacts_DuplicateRequest_ShouldReturnExisting" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetDepartments_ShouldReturnDepartments" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="87a1f1df-0089-21af-79cc-790abacf6d82">
+      <Execution id="7e7396f8-70ae-4ead-8b57-331170bfebf2" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests" name="GetDepartments_ShouldReturnDepartments" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.CreateAsync_NewContact_ShouldPersistAndReturnCreated" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="24b9786e-b9ba-0dd4-225d-8bf25c8a63cf">
+      <Execution id="c25d77b5-6a19-4d57-b6cb-d7f6065133a9" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests" name="CreateAsync_NewContact_ShouldPersistAndReturnCreated" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.CategoryEnabledAsync_EnabledCategory_ShouldReturnTrue" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="70e88449-9084-00dd-9ce5-2456d5146fbf">
+      <Execution id="314b2508-5b76-48e5-8165-48c48e159586" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests" name="CategoryEnabledAsync_EnabledCategory_ShouldReturnTrue" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.TryUpdateAsync_ExistingContact_ShouldPersistChanges" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="5598f879-66c3-f156-5810-d9056ac7afd6">
+      <Execution id="7c47ce72-4345-4e86-b6be-ea81ade0912a" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests" name="TryUpdateAsync_ExistingContact_ShouldPersistChanges" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.FindByIdentityAsync_ExistingIdentity_ShouldReturnContact" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="2aa35212-e587-d55b-1d99-f7bce7a46a9e">
+      <Execution id="4a3344cf-f1c6-4670-9c32-c80e34073316" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests" name="FindByIdentityAsync_ExistingIdentity_ShouldReturnContact" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetByCodeAsync_ExistingCode_ShouldReturnDepartment" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="3301f027-f5e7-5b89-0fb7-2b0f58ff5791">
+      <Execution id="6a1b2f90-6713-4485-84f4-f73b32fca7b4" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests" name="GetByCodeAsync_ExistingCode_ShouldReturnDepartment" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.NextSequenceAsync_ShouldReturnIncrementingSequences" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="74df7a1f-1344-1c0c-9cc3-caa2973bb96e">
+      <Execution id="17ade2da-6c38-4279-b399-fe31afe01395" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests" name="NextSequenceAsync_ShouldReturnIncrementingSequences" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_SameIdentityDifferentContent_ShouldReturnConflict" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="b5730bf5-734c-0945-8f07-c94ee6df093e">
+      <Execution id="dfdd0ff7-c255-4a9d-b386-ac43439ca380" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests" name="PostContacts_SameIdentityDifferentContent_ShouldReturnConflict" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetCategoryAsync_ExistingCategory_ShouldReturnCategory" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="d572a985-0bec-3ddc-5a4a-58bf0cf324df">
+      <Execution id="b545a6bb-47bd-4385-a285-151c4ea794e9" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests" name="GetCategoryAsync_ExistingCategory_ShouldReturnCategory" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContact_ExistingId_ShouldReturnContact" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="63282f8b-677c-70a5-633a-bc103064a7af">
+      <Execution id="fe30e1b7-ff8f-4f6a-9b17-bcaec3633e0a" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests" name="GetContact_ExistingId_ShouldReturnContact" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests.MarkTransferredAsync_ClaimedEvent_ShouldMarkAsTransferred" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="efbade10-94e0-e657-916f-d40b5a10e163">
+      <Execution id="c1dbf519-c18f-4d0b-9649-943e1b218225" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests" name="MarkTransferredAsync_ClaimedEvent_ShouldMarkAsTransferred" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.GetByIdAsync_NonExistentContact_ShouldReturnNull" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="ee512763-901f-0e89-0d13-38251eba5b42">
+      <Execution id="49e80a87-a5a6-40db-a887-fee80fd2f002" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests" name="GetByIdAsync_NonExistentContact_ShouldReturnNull" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests.RescheduleAsync_ClaimedEvent_ShouldReschedule" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="b7448d11-8f88-6992-0d96-7136e60d957e">
+      <Execution id="7904ac46-9774-433d-b16e-a636ff2d9070" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests" name="RescheduleAsync_ClaimedEvent_ShouldReschedule" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContact_NonExistentId_ShouldReturnNotFound" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="fedac477-769b-9c53-89f1-c3e3f0421851">
+      <Execution id="3e25f392-4094-4e9e-9090-8aca7ad98aaf" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests" name="GetContact_NonExistentId_ShouldReturnNotFound" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetByIdAsync_ExistingDepartment_ShouldReturnDepartment" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="0650ae2e-3be9-b47f-062c-01b3029387c6">
+      <Execution id="15bbe763-5342-4fc1-a5ef-6542bdf871af" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests" name="GetByIdAsync_ExistingDepartment_ShouldReturnDepartment" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.GetByIdAsync_ExistingContact_ShouldReturnContact" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="77823727-cab4-a135-67dd-db4fb4cdddd2">
+      <Execution id="3fdc0a74-e531-40ca-b707-97bfcd3009a8" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests" name="GetByIdAsync_ExistingContact_ShouldReturnContact" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_ValidRequest_ShouldReturnCreated" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="ac4723a9-ea5b-c5df-07ac-d9341f17f616">
+      <Execution id="d7c1fed4-3968-4ced-a204-91cd8b50b8e8" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests" name="PostContacts_ValidRequest_ShouldReturnCreated" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetEnabledCategoriesAsync_ShouldReturnEnabledCategories" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="9784e15f-9604-9a77-6905-57622b6b66b1">
+      <Execution id="5cf28567-386e-41a4-9787-3e7c81fc28c0" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests" name="GetEnabledCategoriesAsync_ShouldReturnEnabledCategories" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests.ClaimBatchAsync_PendingEvents_ShouldReturnEvents" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.integrationtests\bin\debug\net10.0\lozefmessagecatalogservice.integrationtests.dll" id="f7a664bd-3f75-2af8-b5a5-3c1b438c94f4">
+      <Execution id="6b19c4d9-30b5-422f-9c19-c19948ced323" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\bin\Debug\net10.0\LozefMessageCatalogService.IntegrationTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests" name="ClaimBatchAsync_PendingEvents_ShouldReturnEvents" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="6ddc5e2e-6d5d-ed96-4ed8-a6a2e05a74d6" executionId="a17b5575-6858-47bd-b046-e5101ae02956" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2aa35212-e587-d55b-1d99-f7bce7a46a9e" executionId="4a3344cf-f1c6-4670-9c32-c80e34073316" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9784e15f-9604-9a77-6905-57622b6b66b1" executionId="5cf28567-386e-41a4-9787-3e7c81fc28c0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="63282f8b-677c-70a5-633a-bc103064a7af" executionId="fe30e1b7-ff8f-4f6a-9b17-bcaec3633e0a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="70e88449-9084-00dd-9ce5-2456d5146fbf" executionId="314b2508-5b76-48e5-8165-48c48e159586" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3301f027-f5e7-5b89-0fb7-2b0f58ff5791" executionId="6a1b2f90-6713-4485-84f4-f73b32fca7b4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0650ae2e-3be9-b47f-062c-01b3029387c6" executionId="15bbe763-5342-4fc1-a5ef-6542bdf871af" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ac4723a9-ea5b-c5df-07ac-d9341f17f616" executionId="d7c1fed4-3968-4ced-a204-91cd8b50b8e8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ee512763-901f-0e89-0d13-38251eba5b42" executionId="49e80a87-a5a6-40db-a887-fee80fd2f002" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8c0eaee2-d95c-3be5-69d3-53677507e42b" executionId="1357bc10-bb1f-49de-8b97-0c3606720ad2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="87a1f1df-0089-21af-79cc-790abacf6d82" executionId="7e7396f8-70ae-4ead-8b57-331170bfebf2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fedac477-769b-9c53-89f1-c3e3f0421851" executionId="3e25f392-4094-4e9e-9090-8aca7ad98aaf" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="77823727-cab4-a135-67dd-db4fb4cdddd2" executionId="3fdc0a74-e531-40ca-b707-97bfcd3009a8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b5730bf5-734c-0945-8f07-c94ee6df093e" executionId="dfdd0ff7-c255-4a9d-b386-ac43439ca380" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5598f879-66c3-f156-5810-d9056ac7afd6" executionId="7c47ce72-4345-4e86-b6be-ea81ade0912a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b7448d11-8f88-6992-0d96-7136e60d957e" executionId="7904ac46-9774-433d-b16e-a636ff2d9070" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d572a985-0bec-3ddc-5a4a-58bf0cf324df" executionId="b545a6bb-47bd-4385-a285-151c4ea794e9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="89a2309d-b337-f3fb-eff5-618ab8f595af" executionId="3da5abc7-4306-4e48-ad7f-aa6953319ef5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="efbade10-94e0-e657-916f-d40b5a10e163" executionId="c1dbf519-c18f-4d0b-9649-943e1b218225" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f7a664bd-3f75-2af8-b5a5-3c1b438c94f4" executionId="6b19c4d9-30b5-422f-9c19-c19948ced323" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4ffc8a30-e82c-10ab-dc59-79ec22398e91" executionId="31f5884c-c270-4711-93f3-68374ad06e5b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="74df7a1f-1344-1c0c-9cc3-caa2973bb96e" executionId="17ade2da-6c38-4279-b399-fe31afe01395" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="24b9786e-b9ba-0dd4-225d-8bf25c8a63cf" executionId="c25d77b5-6a19-4d57-b6cb-d7f6065133a9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Resultados que não estão em uma lista" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Todos os resultados carregados" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="23" executed="23" passed="8" failed="15" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.15)&#xD;
+[xUnit.net 00:00:00.11]   Discovering: LozefMessageCatalogService.IntegrationTests&#xD;
+[xUnit.net 00:00:00.15]   Discovered:  LozefMessageCatalogService.IntegrationTests&#xD;
+[xUnit.net 00:00:00.16]   Starting:    LozefMessageCatalogService.IntegrationTests&#xD;
+[testcontainers.org 00:00:00.34] Connected to Docker:&#xD;
+  Host: npipe://./pipe/docker_engine&#xD;
+  Server Version: 29.8.2&#xD;
+  Kernel Version: 6.18.58.1-microsoft-standard-WSL2&#xD;
+  API Version: 1.56&#xD;
+  Operating System: Docker Desktop&#xD;
+  Total Memory: 27.41 GB&#xD;
+  Labels: &#xD;
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli&#xD;
+[testcontainers.org 00:00:00.57] Docker container e6772fdf9c24 created&#xD;
+[testcontainers.org 00:00:00.78] Start Docker container e6772fdf9c24&#xD;
+[testcontainers.org 00:00:01.24] Wait for Docker container e6772fdf9c24 to complete readiness checks&#xD;
+[testcontainers.org 00:00:01.31] Docker container e6772fdf9c24 ready&#xD;
+[testcontainers.org 00:00:01.40] Docker container c2367c709408 created&#xD;
+[testcontainers.org 00:00:01.41] Docker container 322938e0791b created&#xD;
+[testcontainers.org 00:00:01.41] Docker container 87abe0982553 created&#xD;
+[testcontainers.org 00:00:01.52] Start Docker container c2367c709408&#xD;
+[testcontainers.org 00:00:01.54] Start Docker container 322938e0791b&#xD;
+[testcontainers.org 00:00:01.56] Start Docker container 87abe0982553&#xD;
+[testcontainers.org 00:00:02.05] Wait for Docker container 322938e0791b to complete readiness checks&#xD;
+[testcontainers.org 00:00:02.17] Execute "/bin/sh -c true &amp;&amp; (grep -i ':0*1538' /proc/net/tcp* || nc -vz -w 1 localhost 5432 || /bin/bash -c '&lt;/dev/tcp/localhost/5432')" at Docker container 322938e0791b&#xD;
+[testcontainers.org 00:00:02.25] Wait for Docker container 87abe0982553 to complete readiness checks&#xD;
+[testcontainers.org 00:00:02.29] Execute "/bin/sh -c true &amp;&amp; (grep -i ':0*1628' /proc/net/tcp* || nc -vz -w 1 localhost 5672 || /bin/bash -c '&lt;/dev/tcp/localhost/5672')" at Docker container 87abe0982553&#xD;
+[testcontainers.org 00:00:02.32] Wait for Docker container c2367c709408 to complete readiness checks&#xD;
+[testcontainers.org 00:00:02.35] Execute "/bin/sh -c true &amp;&amp; (grep -i ':0*6989' /proc/net/tcp* || nc -vz -w 1 localhost 27017 || /bin/bash -c '&lt;/dev/tcp/localhost/27017')" at Docker container c2367c709408&#xD;
+[testcontainers.org 00:00:02.46] Docker container c2367c709408 ready&#xD;
+[testcontainers.org 00:00:03.44] Execute "/bin/sh -c true &amp;&amp; (grep -i ':0*1538' /proc/net/tcp* || nc -vz -w 1 localhost 5432 || /bin/bash -c '&lt;/dev/tcp/localhost/5432')" at Docker container 322938e0791b&#xD;
+[testcontainers.org 00:00:03.46] Execute "/bin/sh -c true &amp;&amp; (grep -i ':0*1628' /proc/net/tcp* || nc -vz -w 1 localhost 5672 || /bin/bash -c '&lt;/dev/tcp/localhost/5672')" at Docker container 87abe0982553&#xD;
+[testcontainers.org 00:00:03.56] Docker container 322938e0791b ready&#xD;
+[testcontainers.org 00:00:04.60] Execute "/bin/sh -c true &amp;&amp; (grep -i ':0*1628' /proc/net/tcp* || nc -vz -w 1 localhost 5672 || /bin/bash -c '&lt;/dev/tcp/localhost/5672')" at Docker container 87abe0982553&#xD;
+[testcontainers.org 00:00:05.76] Execute "/bin/sh -c true &amp;&amp; (grep -i ':0*1628' /proc/net/tcp* || nc -vz -w 1 localhost 5672 || /bin/bash -c '&lt;/dev/tcp/localhost/5672')" at Docker container 87abe0982553&#xD;
+[testcontainers.org 00:00:06.83] Execute "/bin/sh -c true &amp;&amp; (grep -i ':0*1628' /proc/net/tcp* || nc -vz -w 1 localhost 5672 || /bin/bash -c '&lt;/dev/tcp/localhost/5672')" at Docker container 87abe0982553&#xD;
+[testcontainers.org 00:00:07.91] Execute "/bin/sh -c true &amp;&amp; (grep -i ':0*1628' /proc/net/tcp* || nc -vz -w 1 localhost 5672 || /bin/bash -c '&lt;/dev/tcp/localhost/5672')" at Docker container 87abe0982553&#xD;
+[testcontainers.org 00:00:08.99] Execute "/bin/sh -c true &amp;&amp; (grep -i ':0*1628' /proc/net/tcp* || nc -vz -w 1 localhost 5672 || /bin/bash -c '&lt;/dev/tcp/localhost/5672')" at Docker container 87abe0982553&#xD;
+[testcontainers.org 00:00:10.05] Execute "/bin/sh -c true &amp;&amp; (grep -i ':0*1628' /proc/net/tcp* || nc -vz -w 1 localhost 5672 || /bin/bash -c '&lt;/dev/tcp/localhost/5672')" at Docker container 87abe0982553&#xD;
+[testcontainers.org 00:00:10.09] Docker container 87abe0982553 ready&#xD;
+[xUnit.net 00:00:13.42]       Expected seq2 to be 2UL, but found 1UL.&#xD;
+[xUnit.net 00:00:13.42]       Stack Trace:&#xD;
+[xUnit.net 00:00:13.42]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:13.42]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:13.42]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:13.42]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.42]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.42]            at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+[xUnit.net 00:00:13.42]            at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:13.42]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\ContactRepositoryTests.cs(153,0): at LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.NextSequenceAsync_ShouldReturnIncrementingSequences()&#xD;
+[xUnit.net 00:00:13.42]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:13.46]       Expected result.Contact.Id to be {401ad843-b0cc-44d8-8924-9a36db9f953a}, but found {a65f6f28-6bc0-4500-8a8f-7a10f3177864}.&#xD;
+[xUnit.net 00:00:13.46]       Stack Trace:&#xD;
+[xUnit.net 00:00:13.46]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:13.46]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:13.46]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:13.46]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.46]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.46]            at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+[xUnit.net 00:00:13.46]            at FluentAssertions.Primitives.GuidAssertions`1.Be(Guid expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:13.46]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\ContactRepositoryTests.cs(59,0): at LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.CreateAsync_DuplicateContact_ShouldReturnExisting()&#xD;
+[xUnit.net 00:00:13.46]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:13.50]       Expected categories not to be empty.&#xD;
+[xUnit.net 00:00:13.50]       Stack Trace:&#xD;
+[xUnit.net 00:00:13.50]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:13.50]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:13.50]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:13.50]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.50]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.50]            at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+[xUnit.net 00:00:13.50]            at FluentAssertions.Execution.GivenSelector`1.FailWith(String message, Object[] args)&#xD;
+[xUnit.net 00:00:13.50]            at FluentAssertions.Execution.GivenSelector`1.FailWith(String message)&#xD;
+[xUnit.net 00:00:13.50]            at FluentAssertions.Collections.GenericCollectionAssertions`3.NotBeEmpty(String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:13.50]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\DepartmentRepositoryTests.cs(78,0): at LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetEnabledCategoriesAsync_ShouldReturnEnabledCategories()&#xD;
+[xUnit.net 00:00:13.50]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:13.51]       Expected dept not to be &lt;null&gt;.&#xD;
+[xUnit.net 00:00:13.51]       Stack Trace:&#xD;
+[xUnit.net 00:00:13.51]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:13.51]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:13.51]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:13.51]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.51]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.51]            at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+[xUnit.net 00:00:13.51]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.NotBeNull(String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:13.51]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\DepartmentRepositoryTests.cs(27,0): at LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetByIdAsync_ExistingDepartment_ShouldReturnDepartment()&#xD;
+[xUnit.net 00:00:13.51]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:13.53]       Expected found not to be &lt;null&gt;.&#xD;
+[xUnit.net 00:00:13.53]       Stack Trace:&#xD;
+[xUnit.net 00:00:13.53]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:13.53]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:13.53]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:13.53]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.53]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.53]            at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+[xUnit.net 00:00:13.53]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.NotBeNull(String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:13.53]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\DepartmentRepositoryTests.cs(46,0): at LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetByCodeAsync_ExistingCode_ShouldReturnDepartment()&#xD;
+[xUnit.net 00:00:13.53]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:13.55]       Expected enabled to be True, but found False.&#xD;
+[xUnit.net 00:00:13.55]       Stack Trace:&#xD;
+[xUnit.net 00:00:13.55]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:13.55]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:13.55]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:13.55]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.55]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.55]            at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+[xUnit.net 00:00:13.55]            at FluentAssertions.Primitives.BooleanAssertions`1.BeTrue(String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:13.55]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\DepartmentRepositoryTests.cs(68,0): at LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.CategoryEnabledAsync_EnabledCategory_ShouldReturnTrue()&#xD;
+[xUnit.net 00:00:13.55]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:13.57]       Expected category not to be &lt;null&gt;.&#xD;
+[xUnit.net 00:00:13.57]       Stack Trace:&#xD;
+[xUnit.net 00:00:13.57]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:13.57]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:13.57]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:13.57]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.57]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.57]            at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+[xUnit.net 00:00:13.57]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.NotBeNull(String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:13.57]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\DepartmentRepositoryTests.cs(57,0): at LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetCategoryAsync_ExistingCategory_ShouldReturnCategory()&#xD;
+[xUnit.net 00:00:13.57]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:13.77]       Expected claimed.First().Attempts to be 1, but found 0 (difference of -1).&#xD;
+[xUnit.net 00:00:13.77]       Stack Trace:&#xD;
+[xUnit.net 00:00:13.77]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:13.77]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:13.77]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:13.77]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.77]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:13.77]            at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+[xUnit.net 00:00:13.77]            at FluentAssertions.Numeric.NumericAssertions`2.Be(T expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:13.77]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Repositories\EventHandoffStoreTests.cs(74,0): at LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests.ClaimBatchAsync_PendingEvents_ShouldReturnEvents()&#xD;
+[xUnit.net 00:00:13.77]         --- End of stack trace from previous location ---&#xD;
+info: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[63]&#xD;
+      User profile is available. Using 'C:\Users\User\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 POST http://localhost/api/v1/contacts - application/json;+charset=utf-8 104&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]&#xD;
+      Executing endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]&#xD;
+      Route matched with {action = "Receive", controller = "Contacts"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactResponse]] Receive(LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactRequest, System.Threading.CancellationToken) on controller LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController (LozefMessageCatalogService.Adapter.WebAPI).&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]&#xD;
+      Executed action LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI) in 195.9012ms&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]&#xD;
+      Executed endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: LozefMessageCatalogService.Adapter.WebAPI.Infrastructure.ProblemDetailsExceptionHandler[0]&#xD;
+      Request failed with unauthorized (401).&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 POST http://localhost/api/v1/contacts - 401 - application/problem+json 361.8641ms&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 POST http://localhost/api/v1/contacts - application/json;+charset=utf-8 105&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]&#xD;
+      Executing endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]&#xD;
+      Route matched with {action = "Receive", controller = "Contacts"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactResponse]] Receive(LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactRequest, System.Threading.CancellationToken) on controller LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController (LozefMessageCatalogService.Adapter.WebAPI).&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]&#xD;
+      Executed action LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI) in 5.2033ms&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]&#xD;
+      Executed endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: LozefMessageCatalogService.Adapter.WebAPI.Infrastructure.ProblemDetailsExceptionHandler[0]&#xD;
+      Request failed with unauthorized (401).&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 POST http://localhost/api/v1/contacts - 401 - application/problem+json 13.3131ms&#xD;
+[xUnit.net 00:00:14.55]       Expected response.StatusCode to be HttpStatusCode.Conflict {value: 409}, but found HttpStatusCode.Unauthorized {value: 401}.&#xD;
+[xUnit.net 00:00:14.55]       Stack Trace:&#xD;
+[xUnit.net 00:00:14.55]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:14.55]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:14.55]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:14.55]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:14.55]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:14.55]            at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+[xUnit.net 00:00:14.55]            at FluentAssertions.Primitives.EnumAssertions`2.Be(TEnum expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:14.55]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs(100,0): at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_SameIdentityDifferentContent_ShouldReturnConflict()&#xD;
+[xUnit.net 00:00:14.55]         --- End of stack trace from previous location ---&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 GET http://localhost/api/v1/departments - - -&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 GET http://localhost/api/v1/departments - 404 - - 4.7696ms&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[16]&#xD;
+      Request reached the end of the middleware pipeline without being handled by application code. Request path: GET http://localhost/api/v1/departments, Response status code: 404&#xD;
+[xUnit.net 00:00:14.56]       Expected response.StatusCode to be HttpStatusCode.OK {value: 200}, but found HttpStatusCode.NotFound {value: 404}.&#xD;
+[xUnit.net 00:00:14.56]       Stack Trace:&#xD;
+[xUnit.net 00:00:14.56]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:14.56]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:14.56]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:14.56]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:14.56]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:14.56]            at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+[xUnit.net 00:00:14.56]            at FluentAssertions.Primitives.EnumAssertions`2.Be(TEnum expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:14.56]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs(176,0): at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetDepartments_ShouldReturnDepartments()&#xD;
+[xUnit.net 00:00:14.56]         --- End of stack trace from previous location ---&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 POST http://localhost/api/v1/contacts - application/json;+charset=utf-8 100&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]&#xD;
+      Executing endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]&#xD;
+      Route matched with {action = "Receive", controller = "Contacts"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactResponse]] Receive(LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactRequest, System.Threading.CancellationToken) on controller LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController (LozefMessageCatalogService.Adapter.WebAPI).&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]&#xD;
+      Executed action LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI) in 19.8871ms&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]&#xD;
+      Executed endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: LozefMessageCatalogService.Adapter.WebAPI.Infrastructure.ProblemDetailsExceptionHandler[0]&#xD;
+      Request failed with unauthorized (401).&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 POST http://localhost/api/v1/contacts - 401 - application/problem+json 20.8489ms&#xD;
+[xUnit.net 00:00:14.59]       System.Collections.Generic.KeyNotFoundException : The given key was not present in the dictionary.&#xD;
+[xUnit.net 00:00:14.59]       Stack Trace:&#xD;
+[xUnit.net 00:00:14.59]            at System.Text.Json.JsonElement.GetProperty(String propertyName)&#xD;
+[xUnit.net 00:00:14.59]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs(147,0): at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContact_ExistingId_ShouldReturnContact()&#xD;
+[xUnit.net 00:00:14.59]         --- End of stack trace from previous location ---&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 GET http://localhost/api/v1/contacts/32a83442-6996-45b2-b7bd-3b8f9769893c - - -&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]&#xD;
+      Executing endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Get (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]&#xD;
+      Route matched with {action = "Get", controller = "Contacts"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[LozefMessageCatalogService.Core.Application.Contracts.ContactDetailsResponse]] Get(System.Guid, System.Threading.CancellationToken) on controller LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController (LozefMessageCatalogService.Adapter.WebAPI).&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]&#xD;
+      Executed action LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Get (LozefMessageCatalogService.Adapter.WebAPI) in 1.8753ms&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]&#xD;
+      Executed endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Get (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: LozefMessageCatalogService.Adapter.WebAPI.Infrastructure.ProblemDetailsExceptionHandler[0]&#xD;
+      Request failed with unauthorized (401).&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 GET http://localhost/api/v1/contacts/32a83442-6996-45b2-b7bd-3b8f9769893c - 401 - application/problem+json 12.4026ms&#xD;
+[xUnit.net 00:00:14.61]       Expected response.StatusCode to be HttpStatusCode.NotFound {value: 404}, but found HttpStatusCode.Unauthorized {value: 401}.&#xD;
+[xUnit.net 00:00:14.61]       Stack Trace:&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Primitives.EnumAssertions`2.Be(TEnum expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:14.61]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs(166,0): at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContact_NonExistentId_ShouldReturnNotFound()&#xD;
+[xUnit.net 00:00:14.61]         --- End of stack trace from previous location ---&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 POST http://localhost/api/v1/contacts - application/json;+charset=utf-8 108&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]&#xD;
+      Executing endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]&#xD;
+      Route matched with {action = "Receive", controller = "Contacts"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactResponse]] Receive(LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactRequest, System.Threading.CancellationToken) on controller LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController (LozefMessageCatalogService.Adapter.WebAPI).&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]&#xD;
+      Executed action LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI) in 0.4871ms&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]&#xD;
+      Executed endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: LozefMessageCatalogService.Adapter.WebAPI.Infrastructure.ProblemDetailsExceptionHandler[0]&#xD;
+      Request failed with unauthorized (401).&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 POST http://localhost/api/v1/contacts - 401 - application/problem+json 1.3270ms&#xD;
+[xUnit.net 00:00:14.61]       Expected response1.StatusCode to be HttpStatusCode.Created {value: 201}, but found HttpStatusCode.Unauthorized {value: 401}.&#xD;
+[xUnit.net 00:00:14.61]       Stack Trace:&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+[xUnit.net 00:00:14.61]            at FluentAssertions.Primitives.EnumAssertions`2.Be(TEnum expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:14.61]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs(64,0): at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_DuplicateRequest_ShouldReturnExisting()&#xD;
+[xUnit.net 00:00:14.61]         --- End of stack trace from previous location ---&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 POST http://localhost/api/v1/contacts - application/json;+charset=utf-8 108&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]&#xD;
+      Executing endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]&#xD;
+      Route matched with {action = "Receive", controller = "Contacts"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactResponse]] Receive(LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactRequest, System.Threading.CancellationToken) on controller LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController (LozefMessageCatalogService.Adapter.WebAPI).&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]&#xD;
+      Executed action LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI) in 0.7294ms&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]&#xD;
+      Executed endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: LozefMessageCatalogService.Adapter.WebAPI.Infrastructure.ProblemDetailsExceptionHandler[0]&#xD;
+      Request failed with unauthorized (401).&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 POST http://localhost/api/v1/contacts - 401 - application/problem+json 1.4608ms&#xD;
+[xUnit.net 00:00:14.62]       Expected response.StatusCode to be HttpStatusCode.Created {value: 201}, but found HttpStatusCode.Unauthorized {value: 401}.&#xD;
+[xUnit.net 00:00:14.62]       Stack Trace:&#xD;
+[xUnit.net 00:00:14.62]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:14.62]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:14.62]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:14.62]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:14.62]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:14.62]            at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+[xUnit.net 00:00:14.62]            at FluentAssertions.Primitives.EnumAssertions`2.Be(TEnum expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:14.62]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs(41,0): at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_ValidRequest_ShouldReturnCreated()&#xD;
+[xUnit.net 00:00:14.62]         --- End of stack trace from previous location ---&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 POST http://localhost/api/v1/contacts - application/json;+charset=utf-8 99&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]&#xD;
+      Executing endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]&#xD;
+      Route matched with {action = "Receive", controller = "Contacts"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactResponse]] Receive(LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactRequest, System.Threading.CancellationToken) on controller LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController (LozefMessageCatalogService.Adapter.WebAPI).&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]&#xD;
+      Executed action LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI) in 0.5009ms&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]&#xD;
+      Executed endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: LozefMessageCatalogService.Adapter.WebAPI.Infrastructure.ProblemDetailsExceptionHandler[0]&#xD;
+      Request failed with unauthorized (401).&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 POST http://localhost/api/v1/contacts - 401 - application/problem+json 1.2456ms&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 POST http://localhost/api/v1/contacts - application/json;+charset=utf-8 99&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]&#xD;
+      Executing endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]&#xD;
+      Route matched with {action = "Receive", controller = "Contacts"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactResponse]] Receive(LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactRequest, System.Threading.CancellationToken) on controller LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController (LozefMessageCatalogService.Adapter.WebAPI).&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]&#xD;
+      Executed action LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI) in 0.2588ms&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]&#xD;
+      Executed endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: LozefMessageCatalogService.Adapter.WebAPI.Infrastructure.ProblemDetailsExceptionHandler[0]&#xD;
+      Request failed with unauthorized (401).&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 POST http://localhost/api/v1/contacts - 401 - application/problem+json 0.5498ms&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 POST http://localhost/api/v1/contacts - application/json;+charset=utf-8 99&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]&#xD;
+      Executing endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]&#xD;
+      Route matched with {action = "Receive", controller = "Contacts"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactResponse]] Receive(LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactRequest, System.Threading.CancellationToken) on controller LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController (LozefMessageCatalogService.Adapter.WebAPI).&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]&#xD;
+      Executed action LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI) in 0.2419ms&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]&#xD;
+      Executed endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: LozefMessageCatalogService.Adapter.WebAPI.Infrastructure.ProblemDetailsExceptionHandler[0]&#xD;
+      Request failed with unauthorized (401).&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 POST http://localhost/api/v1/contacts - 401 - application/problem+json 0.4890ms&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 POST http://localhost/api/v1/contacts - application/json;+charset=utf-8 99&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]&#xD;
+      Executing endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]&#xD;
+      Route matched with {action = "Receive", controller = "Contacts"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactResponse]] Receive(LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactRequest, System.Threading.CancellationToken) on controller LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController (LozefMessageCatalogService.Adapter.WebAPI).&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]&#xD;
+      Executed action LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI) in 0.2289ms&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]&#xD;
+      Executed endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: LozefMessageCatalogService.Adapter.WebAPI.Infrastructure.ProblemDetailsExceptionHandler[0]&#xD;
+      Request failed with unauthorized (401).&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 POST http://localhost/api/v1/contacts - 401 - application/problem+json 0.4640ms&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 POST http://localhost/api/v1/contacts - application/json;+charset=utf-8 99&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]&#xD;
+      Executing endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]&#xD;
+      Route matched with {action = "Receive", controller = "Contacts"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactResponse]] Receive(LozefMessageCatalogService.Core.Application.Contracts.ReceiveContactRequest, System.Threading.CancellationToken) on controller LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController (LozefMessageCatalogService.Adapter.WebAPI).&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]&#xD;
+      Executed action LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI) in 0.2191ms&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]&#xD;
+      Executed endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.Receive (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: LozefMessageCatalogService.Adapter.WebAPI.Infrastructure.ProblemDetailsExceptionHandler[0]&#xD;
+      Request failed with unauthorized (401).&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 POST http://localhost/api/v1/contacts - 401 - application/problem+json 0.4739ms&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 GET http://localhost/api/v1/contacts?pageSize=3 - - -&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]&#xD;
+      Executing endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.List (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]&#xD;
+      Route matched with {action = "List", controller = "Contacts"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.ActionResult`1[LozefMessageCatalogService.Core.Application.Contracts.CatalogPageResponse]] List(System.Nullable`1[System.Guid], System.String, System.String, System.String, System.Nullable`1[System.DateTime], System.Nullable`1[System.DateTime], System.Nullable`1[System.Int32], System.String, System.Threading.CancellationToken) on controller LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController (LozefMessageCatalogService.Adapter.WebAPI).&#xD;
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]&#xD;
+      Executed action LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.List (LozefMessageCatalogService.Adapter.WebAPI) in 7.3354ms&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]&#xD;
+      Executed endpoint 'LozefMessageCatalogService.Adapter.WebAPI.Controllers.ContactsController.List (LozefMessageCatalogService.Adapter.WebAPI)'&#xD;
+info: LozefMessageCatalogService.Adapter.WebAPI.Infrastructure.ProblemDetailsExceptionHandler[0]&#xD;
+      Request failed with unauthorized (401).&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 GET http://localhost/api/v1/contacts?pageSize=3 - 401 - application/problem+json 24.3094ms&#xD;
+[xUnit.net 00:00:14.65]       Expected response.StatusCode to be HttpStatusCode.OK {value: 200}, but found HttpStatusCode.Unauthorized {value: 401}.&#xD;
+[xUnit.net 00:00:14.65]       Stack Trace:&#xD;
+[xUnit.net 00:00:14.65]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:14.65]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:14.65]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:14.65]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:14.65]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:14.65]            at FluentAssertions.Execution.AssertionScope.FailWith(String message, Object[] args)&#xD;
+[xUnit.net 00:00:14.65]            at FluentAssertions.Primitives.EnumAssertions`2.Be(TEnum expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:14.65]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.IntegrationTests\Api\CatalogApiTests.cs(123,0): at LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContacts_WithCursor_ShouldReturnPaginatedResults()&#xD;
+[xUnit.net 00:00:14.65]         --- End of stack trace from previous location ---&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[testcontainers.org 00:00:14.11] Delete Docker container 322938e0791b&#xD;
+[testcontainers.org 00:00:14.11] Delete Docker container 87abe0982553&#xD;
+[testcontainers.org 00:00:14.11] Delete Docker container c2367c709408&#xD;
+[xUnit.net 00:00:15.22]   Finished:    LozefMessageCatalogService.IntegrationTests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:42.4530476-03:00">
+        <Text>[xUnit.net 00:00:13.42]     LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.NextSequenceAsync_ShouldReturnIncrementingSequences [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:42.4971983-03:00">
+        <Text>[xUnit.net 00:00:13.46]     LozefMessageCatalogService.IntegrationTests.Repositories.ContactRepositoryTests.CreateAsync_DuplicateContact_ShouldReturnExisting [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:42.5326198-03:00">
+        <Text>[xUnit.net 00:00:13.50]     LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetEnabledCategoriesAsync_ShouldReturnEnabledCategories [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:42.5504467-03:00">
+        <Text>[xUnit.net 00:00:13.51]     LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetByIdAsync_ExistingDepartment_ShouldReturnDepartment [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:42.6101739-03:00">
+        <Text>[xUnit.net 00:00:13.53]     LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetByCodeAsync_ExistingCode_ShouldReturnDepartment [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:42.6102327-03:00">
+        <Text>[xUnit.net 00:00:13.55]     LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.CategoryEnabledAsync_EnabledCategory_ShouldReturnTrue [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:42.6102911-03:00">
+        <Text>[xUnit.net 00:00:13.57]     LozefMessageCatalogService.IntegrationTests.Repositories.DepartmentRepositoryTests.GetCategoryAsync_ExistingCategory_ShouldReturnCategory [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:42.8038620-03:00">
+        <Text>[xUnit.net 00:00:13.77]     LozefMessageCatalogService.IntegrationTests.Repositories.EventHandoffStoreTests.ClaimBatchAsync_PendingEvents_ShouldReturnEvents [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:43.5853120-03:00">
+        <Text>[xUnit.net 00:00:14.55]     LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_SameIdentityDifferentContent_ShouldReturnConflict [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:43.5985902-03:00">
+        <Text>[xUnit.net 00:00:14.56]     LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetDepartments_ShouldReturnDepartments [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:43.6271338-03:00">
+        <Text>[xUnit.net 00:00:14.59]     LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContact_ExistingId_ShouldReturnContact [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:43.6425408-03:00">
+        <Text>[xUnit.net 00:00:14.61]     LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContact_NonExistentId_ShouldReturnNotFound [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:43.6480038-03:00">
+        <Text>[xUnit.net 00:00:14.61]     LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_DuplicateRequest_ShouldReturnExisting [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:43.6533279-03:00">
+        <Text>[xUnit.net 00:00:14.62]     LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.PostContacts_ValidRequest_ShouldReturnCreated [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:43.6855327-03:00">
+        <Text>[xUnit.net 00:00:14.65]     LozefMessageCatalogService.IntegrationTests.Api.CatalogApiTests.GetContacts_WithCursor_ShouldReturnPaginatedResults [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,97 @@
+# Contrato de configuração
+
+Local: `src/adapters/LozefMessageCatalogService.Adapter.WebAPI/appsettings.json`, com overrides Development e ambiente. Options tipadas e ValidateOnStart. Segredos somente secret store/env; nunca publicar connection strings reais. Nomes de filas, exchanges, bindings, quorum/durability, prefetch, concorrência, delivery-limit e delays devem ser carregados daqui; alterações de topologia incompatíveis exigem migração, não delete/recreate silencioso.
+
+| Seção/chave | Default de desenvolvimento / restrição |
+|---|---|
+| ConnectionStrings:PostgreSQL | ambiente obrigatório |
+| ConnectionStrings:MongoDB | ambiente obrigatório; replica set, majority |
+| Messaging:RabbitMQ:Uri | ambiente obrigatório |
+| Messaging:RabbitMQ:Exchange | catalog.events, direct, durable |
+| Messaging:RabbitMQ:Queues | classify/catalog.classify.v1; dispatch/catalog.dispatch.v1; failures/catalog.failures.v1; bindings descritos em events.md |
+| Messaging:RabbitMQ:DeadLetterExchange / DeadLetterQueue | catalog.dlx / catalog.dead.v1 |
+| Messaging:RabbitMQ:AlternateExchange / UnroutedQueue | catalog.unrouted / catalog.unrouted.v1 |
+| Messaging:RabbitMQ:QueueType / Prefetch / Concurrency | quorum / 16 / 4; positivos |
+| Messaging:RabbitMQ:DeliveryLimit | 20; positivo, reconciliador obrigatório |
+| Messaging:RabbitMQ:PublisherConfirmationsEnabled | true obrigatório |
+| Messaging:RabbitMQ:PublisherConfirmationTrackingEnabled | true obrigatório |
+| Messaging:TransportPersistence | PostgreSQL Wolverine; somente spool técnico |
+| Events:Database / Collection | catalog_events / catalog_events |
+| Events:RelayBatchSize / PollIntervalSeconds / LeaseSeconds | 100 / 1 / 30 |
+| Events:MaxAttemptsPerCycle / MaxBackoffSeconds | 10 / 60; depois suspended e alerta |
+| Processing:MaxRetries / RetryDelaysSeconds / JitterRatio | 3 / [2,10,30] / 0.2; comprimento igual a MaxRetries |
+| Processing:GenerationDeadlineSeconds / LeaseSeconds | 120 / 30 |
+| AI:Provider / Endpoint / Model | OpenAICompatible; HTTPS endpoint e model obrigatórios em produção |
+| AI:ApiKey | segredo externo obrigatório no modo real |
+| AI:Mode | Real em produção, Fixture somente Development/Test |
+| AI:ToolName / Strict / ParallelToolCalls | catalog_message / true / false |
+| AI:TimeoutSeconds / MaxConcurrentCalls | 15 / 4 |
+| AI:Circuit:SamplingSeconds / MinimumThroughput / FailureRatio / BreakSeconds | 30 / 10 / 0.5 / 30 |
+| AI:ToolSchemaVersion | v2 (v1 legada mantida para compatibilidade; migração fail-closed) |
+| AI:MaxCandidates / MaxCandidateChars / MaxCandidateTokens | 10 / 8000 / 2000 |
+| Identity:Authority / Audience | obrigatórios; HTTPS e emissor confiável em produção |
+| Retention:Days / HandoffCleanupHours | 90 / 24 |
+| Catalog:NormalizationPolicyVersion | 1.0 (deve coincidir com policy usada no snapshot) |
+| Workers:Enabled | true local; false permite API sem workers |
+| App:RunWorkers | true (canônico; substitui Workers:Enabled; conflito = erro) |
+
+Invalidar startup por rota ausente, filas duplicadas, limites negativos/zero, schema incompatível, produção usando Fixture, endpoint não permitido ou retries ilimitados. Connection strings ausentes não devem virar fallback silencioso.
+
+## Catálogo versionado — administração operacional (T006/T007/T014)
+
+A configuração do catálogo **não** define categorias/problemas/departamentos; esses são **dados de negócio** persistidos no PostgreSQL via administração autenticada (CRUD/importação/publicação). A configuração controla apenas parâmetros operacionais:
+
+| Seção/chave | Descrição / restrição |
+|---|---|
+| Catalog:NormalizationPolicyVersion | Versão da política de normalização (ex: "1.0"). Deve coincidir com a policy usada ao gerar o snapshot publicado. Alteração exige nova revisão do catálogo. |
+| AI:ToolSchemaVersion | Versão do schema da tool: `v2` (padrão) ou `v1` (legado). Durante transição, ambos coexistem; v1 é fail-closed (não promovido a v2 silenciosamente). |
+| AI:MaxCandidates | Máximo de candidatos enviados à IA (padrão 10). |
+| AI:MaxCandidateChars | Máximo de caracteres totais dos candidatos no prompt (padrão 8000). |
+| AI:MaxCandidateTokens | Máximo estimado de tokens dos candidatos (padrão 2000). |
+
+**Migração v1 → v2 (fail-closed):**
+- Produção nova usa `v2` obrigatoriamente; `v1` apenas para compatibilidade temporária com clientes legados.
+- Resposta v1 (`category`, `priority`, `assunto`, `needsReview`) **não** é convertida automaticamente para v2; campos `catalogVersion`, `problemId`, `confidence`, `reasonCode` ficam ausentes → backend trata como revisão obrigatória.
+- Backend valida que IDs retornados pertencem à allowlist do snapshot enviado; `departmentId` **nunca** vem da IA (resolvido pelo backend via problema→categoria→departamento).
+- `receivedAt` permanece do servidor (Contact.ReceivedAt).
+- CRUD/importação/admin: autenticação obrigatória, validação integral (vínculos, duplicatas, conflitos de exemplos, tamanhos), concorrência otimista (If-Match/ETag em `version`/`xmin`), publicação atômica com ator/justificativa, delete lógico (Archived) preserva snapshots.
+- Auditoria: persiste `catalogVersion`, `candidateSelection`, `policyVersion`, `model`, `promptHash`, `reasonCode` sanitizado — sem raciocínio interno nem payload sensível.
+
+## Topologia por referência — substitui chaves legadas singulares
+
+A configuração alvo usa `Messaging:RabbitMQ:Exchanges` (lista), `Messaging:RabbitMQ:Defaults`, `Messaging:RabbitMQ:Routes` e `Messaging:Stores`. As linhas anteriores Exchange/Queues representam o desenho legado: não combinar silenciosamente formatos. Rejeitar configuração que mistura formatos ou requerer migração explícita antes do startup. `App:RunWorkers` é o nome canônico já presente no host e substitui `Workers:Enabled`; presença simultânea conflitante é erro.
+
+Forma normativa (exemplo de fila única):
+
+```json
+{
+  "App": { "RunWorkers": true },
+  "Messaging": {
+    "Stores": [{ "Alias": "catalog-events", "Database": "catalog_events", "Collection": "catalog_events" }],
+    "RabbitMQ": {
+      "Defaults": { "Durable": true, "QueueType": "quorum", "Prefetch": 16, "Concurrency": 4, "DeliveryLimit": 20, "PublisherConfirmationsEnabled": true, "PublisherConfirmationTrackingEnabled": true, "MaxAttemptsPerCycle": 10, "MinBackoffSeconds": 2, "MaxBackoffSeconds": 60 },
+      "Exchanges": [{
+        "Alias": "catalog", "Name": "catalog.events", "Type": "direct",
+        "AlternateExchange": "catalog.unrouted",
+        "Overrides": {},
+        "Queues": [{ "Alias": "classify", "Name": "catalog.classify.v1", "Handler": "classify", "Overrides": {}, "DeadLetterExchange": "catalog.dlx", "Bindings": [{ "RoutingKey": "catalog.classify" }] }]
+      }],
+      "Routes": [{ "EventType": "ContactReceived", "LogicalRoute": "catalog.classify", "ExchangeAlias": "catalog", "RoutingKey": "catalog.classify" }]
+    }
+  }
+}
+```
+
+Este exemplo habilita somente classificação: qualquer produtor de outra rota é bloqueado; não é configuração completa do fluxo US1. Exemplo 1 exchange/N filas: manter a mesma exchange e adicionar à lista Queues `{ "Alias":"dispatch", "Name":"catalog.dispatch.v1", "Handler":"dispatch", "Overrides":{"Concurrency":2}, "DeadLetterExchange":"catalog.dlx", "Bindings":[{"RoutingKey":"catalog.dispatch"}] }` e `{ "Alias":"failures", "Name":"catalog.failures.v1", "Handler":"failures", "Overrides":{}, "DeadLetterExchange":"catalog.dlx", "Bindings":[{"RoutingKey":"catalog.failures"}] }`; adicionar Routes de DispatchRequested/catalog.dispatch e ProcessingFailed/catalog.failures para ExchangeAlias catalog com routing keys homônimas. Eventos de auditoria sem rota são explicitamente notRequired, não erro de publicação silenciosamente ignorado.
+
+Precedência por escalar: Defaults → Exchange.Overrides → Queue.Overrides; ausente herda, valor explícito substitui. Bindings é lista integral obrigatória por fila: nunca merge por índice. Overrides de ambiente que alterem arrays devem fornecer a lista efetiva completa. Exchange permite direct/fanout conforme capacidade validada; o exemplo de negócio é direct. Handlers permitem somente classify/dispatch/failures, nunca nomes CLR. Stores é allowlist interna; credenciais e URI RabbitMQ vêm de ambiente/secrets, não payload.
+
+DLX `catalog.dlx` e alternate `catalog.unrouted`, filas técnicas `catalog.dead.v1` e `catalog.unrouted.v1`, são recursos técnicos adicionais configurados, não departamentos nem consumidores de negócio. Sua declaração deve ser explícita na composição e validada junto com bindings. Uma nova definição de departamento/problema não adiciona exchange/fila.
+
+ValidateOnStart rejeita aliases/nomes duplicados, store desconhecido, handler desconhecido, produtor sem rota, rota sem binding/consumidor, limites não positivos, backoff invertido, confirmações/tracking desligados e ciclos DLX. Resolver configuração sem acessar tipos CLR. Mudanças de nome/bindings aplicam-se por restart validado; divergência com recursos existentes requer migração operacional, nunca delete/recreate automático. Não anunciar hot reload de topologia.
+
+## IA
+
+Forçar exatamente uma tool catalog_message. JSON válido não basta: category deve pertencer ao catálogo ativo e needsReview=false exige category não nula. null ou needsReview=true direciona para revisão; assunto trimado deve satisfazer limites. Zero/múltiplas tools, recusa, truncamento, campos extras e enums inválidos não geram encaminhamento. Não permitir ferramentas SQL, envio ou URLs indicadas pelo cliente. Resultado estruturado público recebe dateTime do Contact e departmentId do catálogo. Fixture deve permitir cenários de sucesso, ambiguidade, 429, timeout e schema inválido sem rede; é vedada em produção.
+
+O cliente HTTP não faz retries internos. 408/429/5xx e falhas de rede são transitórios; respeitar Retry-After até o prazo da geração. 400/401/403 de provedor são falhas operacionais permanentes, alertadas e isoladas. Schema/refusal/inconclusão levam a revisão. Circuito aberto não chama provedor; adia operação até half-open ou prazo.

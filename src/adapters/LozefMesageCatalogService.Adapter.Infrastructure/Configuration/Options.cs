@@ -1,0 +1,85 @@
+namespace LozefMesageCatalogService.Adapter.Infrastructure.Configuration;
+
+public sealed class AiOptions
+{
+    public string Mode { get; set; } = "Fixture";
+
+    // OpenAI-compatible endpoint (9Router, Ollama, local LLMs, etc.)
+    public OpenAiCompatibleOptions OpenAiCompatible { get; set; } = new();
+}
+
+public sealed class OpenAiCompatibleOptions
+{
+    public string Endpoint { get; set; } = "http://localhost:8080/v1";
+    public string? ApiKey { get; set; }
+    public string Model { get; set; } = "auto";
+    public int TimeoutSeconds { get; set; } = 30;
+    public int MaxConcurrency { get; set; } = 4;
+}
+
+public sealed class MessagingOptions
+{
+    public string Transport { get; set; } = "RabbitMQ";
+
+    public RabbitMqOptions RabbitMQ { get; set; } = new();
+
+    // Full topology configuration (exchanges, queues, bindings, routes, stores, handlers)
+    public MessagingTopologyOptions Topology { get; set; } = new();
+}
+
+public sealed class RabbitMqOptions
+{
+    public string Host { get; set; } = "localhost";
+    public int Port { get; set; } = 5672;
+    public string Username { get; set; } = "lozef";
+    public string Password { get; set; } = "lozef";
+    public string VirtualHost { get; set; } = "lozef";
+    public bool PublisherConfirms { get; set; } = true;
+}
+
+public sealed class RetentionOptions
+{
+    public int ContactRetentionDays { get; set; } = 90;
+    public int TransferredHandoffRetentionHours { get; set; } = 24;
+}
+
+public sealed class SecurityOptions
+{
+    public JwtOptions Jwt { get; set; } = new();
+    public string CursorSigningSecret { get; set; } = "dev-cursor-secret-change-me";
+}
+
+public sealed class JwtOptions
+{
+    public string Issuer { get; set; } = "lozef-catalog";
+    public string Audience { get; set; } = "lozef-catalog-api";
+    public string? SigningKey { get; set; }
+}
+
+// Catalog-specific options
+public sealed class CatalogOptions
+{
+    /// <summary>
+    /// Text normalization policy version (for cache invalidation and audit).</summary>
+    public string NormalizationPolicyVersion { get; set; } = "1.0";
+
+    /// <summary>
+    /// Maximum number of candidates to retrieve for classification.</summary>
+    public int MaxCandidates { get; set; } = 50;
+
+    /// <summary>
+    /// Maximum total characters in candidate text for LLM context.</summary>
+    public int MaxCandidateChars { get; set; } = 8000;
+
+    /// <summary>
+    /// Maximum estimated tokens for candidate text (approximate).</summary>
+    public int MaxCandidateTokens { get; set; } = 2000;
+
+    /// <summary>
+    /// Whether to enable strict allowlist validation for AI tool responses.</summary>
+    public bool StrictAllowlist { get; set; } = true;
+
+    /// <summary>
+    /// Minimum confidence threshold for auto-classification (0.0-1.0).</summary>
+    public double MinConfidence { get; set; } = 0.85;
+}

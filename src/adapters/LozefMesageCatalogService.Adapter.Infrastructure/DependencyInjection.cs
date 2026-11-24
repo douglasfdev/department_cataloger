@@ -1,0 +1,135 @@
+using LozefMesageCatalogService.Adapter.Infrastructure.AI;
+using LozefMesageCatalogService.Adapter.Infrastructure.Configuration;
+using LozefMesageCatalogService.Adapter.Infrastructure.Messaging;
+using LozefMesageCatalogService.Adapter.Infrastructure.MongoDB;
+using LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL;
+using LozefMesageCatalogService.Adapter.Infrastructure.Security;
+using LozefMessageCatalogService.Core.Application.Policies;
+using LozefMessageCatalogService.Core.Application.Ports;
+using LozefMessageCatalogService.Core.Application.Queries;
+using LozefMessageCatalogService.Core.Application.UseCases;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using MongoDB.Driver;
+using Wolverine;
+using Wolverine.Postgresql;
+using Wolverine.RabbitMQ;
+
+namespace LozefMesageCatalogService.Adapter.Infrastructure;
+
+public static class DependencyInjection
+{
+    /// <summary>
+    /// Registers all infrastructure services: PostgreSQL, MongoDB, repositories, AI, messaging, security, policies, and use cases.
+    /// Does NOT register background workers — those are in the separate Workers adapter.
+    /// </summary>
+    /// <param name="services">Service collection.</param>
+    /// <param name="configuration">Application configuration.</param>
+    /// <returns>The service collection for chaining.</returns>
+    public static IServiceCollection AddCatalogInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<AiOptions>(configuration.GetSection("AI"));
+        services.Configure<MessagingOptions>(configuration.GetSection("Messaging"));
+        services.Configure<MessagingTopologyOptions>(configuration.GetSection("Messaging:RabbitMQ"));
+        services.Configure<RetentionOptions>(configuration.GetSection("Retention"));
+        services.Configure<SecurityOptions>(configuration.GetSection("Security"));
+        services.Configure<LozefMessageCatalogService.Core.Application.Policies.CatalogNormalizationOptions>(configuration.GetSection("Catalog:Normalization"));
+
+        // PostgreSQL
+        var connectionString = configuration.GetConnectionString("PostgreSQL")
+            ?? "Host=localhost;Port=5432;Database=lozef;Username=lozef;Password=lozef";
+        services.AddDbContext<CatalogDbContext>(o => o.UseNpgsql(connectionString));
+        services.AddScoped<IUnitOfWork, CatalogUnitOfWork>();
+
+        // MongoDB
+        var mongoConnection = configuration.GetConnectionString("MongoDB") ?? "mongodb://localhost:27017";
+        var mongoDatabase = configuration["Mongo:Database"] ?? "lozef_catalog";
+        services.AddSingleton<IMongoClient>(_ => new MongoClient(mongoConnection));
+        services.AddSingleton(sp => sp.GetRequiredService<IMongoClient>().GetDatabase(mongoDatabase));
+        services.AddScoped<IMongoEventOutbox, MongoEventOutbox>();
+        services.AddScoped<IEventHistory, MongoEventHistory>();
+        services.AddScoped<IEventDocumentStore, MongoEventDocumentStore>();
+
+        // Repositories
+        services.AddScoped<IContactRepository, ContactRepository>();
+        services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+        services.AddScoped<IDispatchRepository, DispatchRepository>();
+        services.AddScoped<IDepartmentInbox, DepartmentInbox>();
+        services.AddScoped<IProcessingOperationRepository, ProcessingOperationRepository>();
+        services.AddScoped<IReviewRepository, ReviewRepository>();
+        services.AddScoped<IRecoveryRepository, RecoveryRepository>();
+        services.AddScoped<IContactQueryRepository, ContactQueryRepository>();
+        services.AddScoped<IContactDetailsRepository, ContactDetailsRepository>();
+        services.AddScoped<IEventHandoffStore, EventHandoffStore>();
+        services.AddScoped<ITransportOutbox, TransportReceiptStore>();
+        services.AddScoped<IConsumerReceiptRepository, ConsumerReceiptRepository>();
+
+        // Core services
+        services.AddSingleton<IClock, SystemClock>();
+
+        // Security
+        var cursorSecret = configuration["Security:CursorSigningSecret"] ?? "dev-cursor-secret-change-me";
+        services.AddSingleton(new CursorCodec(cursorSecret));
+        services.AddScoped<IIdentityProvider, HttpContextIdentityProvider>();
+
+        // AI
+        services.AddScoped<FixtureMessageClassifier>();
+        services.AddHttpClient<OpenAiCompatibleMessageClassifier>();
+        services.AddScoped<ResilientMessageClassifier>();
+        services.AddScoped<IMessageClassifier>(sp =>
+        {
+            var mode = configuration["AI:Mode"] ?? "Fixture";
+            if (string.Equals(mode, "Fixture", StringComparison.OrdinalIgnoreCase))
+                return sp.GetRequiredService<FixtureMessageClassifier>();
+
+            return new ResilientMessageClassifier(
+                sp.GetRequiredService<OpenAiCompatibleMessageClassifier>(),
+                sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiOptions>>(),
+                sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<ResilientMessageClassifier>>());
+        });
+
+        // Policies and use cases
+        services.AddSingleton<IClassificationPolicy, AutomaticClassificationPolicy>();
+        services.AddSingleton<HumanReviewPolicy>();
+        services.AddSingleton(OperationalPolicy.Default);
+        services.AddScoped<ReceiveContact>();
+        services.AddScoped<ClassifyContact>();
+        services.AddScoped<ReviewContact>();
+        services.AddScoped<ReprocessContact>();
+        services.AddScoped<GetCatalog>();
+        services.AddScoped<GetContactHistory>();
+
+        // Catalog services
+        services.AddSingleton<NormalizationPolicy>(sp =>
+        {
+            var options = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<LozefMessageCatalogService.Core.Application.Policies.CatalogNormalizationOptions>>().Value;
+            options.Validate();
+            return options.ToPolicy();
+        });
+        services.AddSingleton<ITextNormalizer, CatalogTextNormalizer>();
+        services.AddScoped<ICatalogSnapshotPort, CatalogSnapshotRepository>();
+        services.AddScoped<ICatalogAdministrationPort, CatalogAdministrationRepository>();
+
+        // Messaging — Wolverine + RabbitMQ transport
+        services.AddWolverine(opts =>
+        {
+            opts.PublishMessage<EventDocumentReference>();
+            // Wolverine transport configuration (PostgreSQL persistence, RabbitMQ) is loaded from appsettings
+        });
+
+        // Wolverine services
+        services.AddScoped<IEventReferencePublisher, WolverineEventReferencePublisher>();
+        services.AddScoped<IEventDocumentReferenceHandler, EventDocumentReferenceHandler>();
+        services.AddScoped<CatalogEventHandlers>();
+
+        // Legacy InProcessEventBus for tests only (not in production)
+        if (string.Equals(configuration["AI:Mode"], "Fixture", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(configuration["Workers:Enabled"], "false", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddScoped<IIntegrationEventBus, InProcessEventBus>();
+        }
+
+        return services;
+    }
+}

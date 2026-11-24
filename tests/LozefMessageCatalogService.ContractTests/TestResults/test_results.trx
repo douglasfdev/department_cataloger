@@ -1,0 +1,826 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="63b77bbc-0e00-441f-bc68-c2491da87dbc" name="User@DESKTOP-KA86537 2026-11-23 15:53:29" runUser="DESKTOP-KA86537\User" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-11-23T15:53:29.6787537-03:00" queuing="2026-11-23T15:53:29.6787554-03:00" start="2026-11-23T15:53:28.3891105-03:00" finish="2026-11-23T15:53:29.7482136-03:00" />
+  <TestSettings name="default" id="44bba459-cfc5-4997-bbef-87881aed1f47">
+    <Deployment runDeploymentRoot="User_DESKTOP-KA86537_2026-11-23_15_53_29" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="7148fa67-ad1b-4d91-bbe0-d4bb11b05e44" testId="5db0e245-2937-8395-35f0-32b8d7e28c63" testName="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.ValidationError_ShouldMatchErrorContract" computerName="DESKTOP-KA86537" duration="00:00:00.0010000" startTime="2026-11-23T15:53:29.1545704-03:00" endTime="2026-11-23T15:53:29.1545705-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7148fa67-ad1b-4d91-bbe0-d4bb11b05e44">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : AppConfig is already initialized.</Message>
+          <StackTrace>   at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs:line 26&#xD;
+   at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs:line 41&#xD;
+   at Program.&lt;Main&gt;$(String[] args) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs:line 12&#xD;
+   at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory) in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs:line 22&#xD;
+   at InvokeStub_RequestResponseContractTests..ctor(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="96b799fa-c37b-4e60-b44b-01bcfcebae36" testId="ced874b9-7d2a-c718-8062-69df3292d376" testName="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldContainDepartmentsEndpoints" computerName="DESKTOP-KA86537" duration="00:00:00.0026397" startTime="2026-11-23T15:53:29.6055318-03:00" endTime="2026-11-23T15:53:29.6055321-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="96b799fa-c37b-4e60-b44b-01bcfcebae36">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : AppConfig is already initialized.</Message>
+          <StackTrace>   at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs:line 26&#xD;
+   at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs:line 41&#xD;
+   at Program.&lt;Main&gt;$(String[] args) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs:line 12&#xD;
+   at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.CreateClient() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs:line 26&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldContainDepartmentsEndpoints() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs:line 111&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3d10d5f9-2fc7-4d9f-abff-ae7c1681ea7e" testId="3caa6cc4-d99c-5a36-4f72-a9b9af4975d0" testName="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineErrorSchema" computerName="DESKTOP-KA86537" duration="00:00:00.0024930" startTime="2026-11-23T15:53:29.6487363-03:00" endTime="2026-11-23T15:53:29.6487368-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3d10d5f9-2fc7-4d9f-abff-ae7c1681ea7e">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : AppConfig is already initialized.</Message>
+          <StackTrace>   at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs:line 26&#xD;
+   at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs:line 41&#xD;
+   at Program.&lt;Main&gt;$(String[] args) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs:line 12&#xD;
+   at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.CreateClient() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs:line 26&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineErrorSchema() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs:line 179&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b6a837bb-6efc-467b-957d-47db6b3adbc0" testId="c05dbfb8-a270-522d-2cad-85a52692c22b" testName="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineContactSchemas" computerName="DESKTOP-KA86537" duration="00:00:00.0033373" startTime="2026-11-23T15:53:29.6496758-03:00" endTime="2026-11-23T15:53:29.6496760-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b6a837bb-6efc-467b-957d-47db6b3adbc0">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : AppConfig is already initialized.</Message>
+          <StackTrace>   at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs:line 26&#xD;
+   at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs:line 41&#xD;
+   at Program.&lt;Main&gt;$(String[] args) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs:line 12&#xD;
+   at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.CreateClient() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs:line 26&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineContactSchemas() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs:line 128&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c09dbb7e-6a08-4313-aa59-172a00eb5528" testId="573751e9-79fe-d369-4622-f9088d459c59" testName="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldBeValidAndAccessible" computerName="DESKTOP-KA86537" duration="00:00:00.5654258" startTime="2026-11-23T15:53:29.6014620-03:00" endTime="2026-11-23T15:53:29.6014629-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c09dbb7e-6a08-4313-aa59-172a00eb5528">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected doc.RootElement.GetProperty("info").GetProperty("title").GetString() to be "Lozef Message Catalog API" with a length of 25, but "LozefMessageCatalogService.Adapter.WebAPI | v1" has a length of 46, differs near "Mes" (index 5).</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Primitives.StringEqualityValidator.ValidateAgainstLengthDifferences()&#xD;
+   at FluentAssertions.Primitives.StringValidator.Validate()&#xD;
+   at FluentAssertions.Primitives.StringAssertions`1.Be(String expected, String because, Object[] becauseArgs)&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldBeValidAndAccessible() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs:line 70&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2f791366-8457-4269-99df-a700741f0dc2" testId="b4270528-6df3-a9e5-9467-8fc0c3c33697" testName="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.GetDepartments_ResponseShape_ShouldMatchDepartmentListResponseContract" computerName="DESKTOP-KA86537" duration="00:00:00.0010000" startTime="2026-11-23T15:53:29.1535437-03:00" endTime="2026-11-23T15:53:29.1535438-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2f791366-8457-4269-99df-a700741f0dc2">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : AppConfig is already initialized.</Message>
+          <StackTrace>   at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs:line 26&#xD;
+   at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs:line 41&#xD;
+   at Program.&lt;Main&gt;$(String[] args) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs:line 12&#xD;
+   at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory) in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs:line 22&#xD;
+   at InvokeStub_RequestResponseContractTests..ctor(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a54d80b9-429b-43a7-901f-0c0daca9cba2" testId="d67b2e1c-bd4f-878b-00fd-78ee5c5195bf" testName="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldContainContactsEndpoints" computerName="DESKTOP-KA86537" duration="00:00:00.0034038" startTime="2026-11-23T15:53:29.6520844-03:00" endTime="2026-11-23T15:53:29.6520845-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a54d80b9-429b-43a7-901f-0c0daca9cba2">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : AppConfig is already initialized.</Message>
+          <StackTrace>   at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs:line 26&#xD;
+   at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs:line 41&#xD;
+   at Program.&lt;Main&gt;$(String[] args) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs:line 12&#xD;
+   at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.CreateClient() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs:line 26&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldContainContactsEndpoints() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs:line 78&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="507c8a49-209d-4af7-b44d-bca0249464cb" testId="64d1ca9c-a7d0-1146-cc4d-5bad7a8fafad" testName="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.GetContacts_ResponseShape_ShouldMatchContactListResponseContract" computerName="DESKTOP-KA86537" duration="00:00:00.0010000" startTime="2026-11-23T15:53:29.1631832-03:00" endTime="2026-11-23T15:53:29.1631839-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="507c8a49-209d-4af7-b44d-bca0249464cb">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : AppConfig is already initialized.</Message>
+          <StackTrace>   at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs:line 26&#xD;
+   at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs:line 41&#xD;
+   at Program.&lt;Main&gt;$(String[] args) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs:line 12&#xD;
+   at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory) in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs:line 22&#xD;
+   at InvokeStub_RequestResponseContractTests..ctor(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c562c586-50c6-4f14-8160-c39e1642d34e" testId="bfb74dc0-dc16-721a-217e-e07d82ac98d9" testName="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.PostContacts_RequestShape_ShouldMatchContract" computerName="DESKTOP-KA86537" duration="00:00:00.0010000" startTime="2026-11-23T15:53:29.1513376-03:00" endTime="2026-11-23T15:53:29.1513379-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c562c586-50c6-4f14-8160-c39e1642d34e">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : AppConfig is already initialized.</Message>
+          <StackTrace>   at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs:line 26&#xD;
+   at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs:line 41&#xD;
+   at Program.&lt;Main&gt;$(String[] args) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs:line 12&#xD;
+   at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory) in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs:line 22&#xD;
+   at InvokeStub_RequestResponseContractTests..ctor(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8d76ba51-01e2-4c0e-9fe7-fbac2605cc1f" testId="221b65b3-cfd2-6d58-3402-496911689e59" testName="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineDepartmentSchemas" computerName="DESKTOP-KA86537" duration="00:00:00.0041591" startTime="2026-11-23T15:53:29.6512716-03:00" endTime="2026-11-23T15:53:29.6512720-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8d76ba51-01e2-4c0e-9fe7-fbac2605cc1f">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : AppConfig is already initialized.</Message>
+          <StackTrace>   at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs:line 26&#xD;
+   at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs:line 41&#xD;
+   at Program.&lt;Main&gt;$(String[] args) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs:line 12&#xD;
+   at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.CreateClient() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs:line 26&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineDepartmentSchemas() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs:line 157&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="95d31208-12eb-498f-82e8-38a1776b57ae" testId="35e16b2f-324c-1bb4-cd53-d5d68e4a8cdd" testName="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldHaveSecurityRequirement" computerName="DESKTOP-KA86537" duration="00:00:00.0031262" startTime="2026-11-23T15:53:29.6506650-03:00" endTime="2026-11-23T15:53:29.6506654-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="95d31208-12eb-498f-82e8-38a1776b57ae">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : AppConfig is already initialized.</Message>
+          <StackTrace>   at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs:line 26&#xD;
+   at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs:line 41&#xD;
+   at Program.&lt;Main&gt;$(String[] args) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs:line 12&#xD;
+   at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.CreateClient() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs:line 26&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldHaveSecurityRequirement() in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs:line 198&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a3f6df4b-00f3-44d0-b9ef-4a83f47a8184" testId="15f6f8eb-0fa0-2ade-b115-88701ff3514f" testName="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.GetContactById_ResponseShape_ShouldMatchContactResponseContract" computerName="DESKTOP-KA86537" duration="00:00:00.0010000" startTime="2026-11-23T15:53:29.1576909-03:00" endTime="2026-11-23T15:53:29.1576918-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a3f6df4b-00f3-44d0-b9ef-4a83f47a8184">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : AppConfig is already initialized.</Message>
+          <StackTrace>   at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs:line 26&#xD;
+   at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs:line 41&#xD;
+   at Program.&lt;Main&gt;$(String[] args) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs:line 12&#xD;
+   at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory) in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs:line 22&#xD;
+   at InvokeStub_RequestResponseContractTests..ctor(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="759de388-ebe2-4609-834c-6b8851098921" testId="3decf9dd-9e82-14fa-57ac-fe4f73cfda8d" testName="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.ErrorResponse_ShouldMatchErrorContract" computerName="DESKTOP-KA86537" duration="00:00:00.0010000" startTime="2026-11-23T15:53:29.1445248-03:00" endTime="2026-11-23T15:53:29.1445515-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="759de388-ebe2-4609-834c-6b8851098921">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : AppConfig is already initialized.</Message>
+          <StackTrace>   at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs:line 26&#xD;
+   at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs:line 41&#xD;
+   at Program.&lt;Main&gt;$(String[] args) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs:line 12&#xD;
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory) in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs:line 22&#xD;
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b9a8c99c-74b4-4c66-8aa3-d84839b30320" testId="9d28449b-bfe9-12f1-1872-97ef8c7d40ac" testName="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.PostContacts_ResponseShape_ShouldMatchContactResponseContract" computerName="DESKTOP-KA86537" duration="00:00:00.0010000" startTime="2026-11-23T15:53:29.1753682-03:00" endTime="2026-11-23T15:53:29.1753685-03:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b9a8c99c-74b4-4c66-8aa3-d84839b30320">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : AppConfig is already initialized.</Message>
+          <StackTrace>   at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs:line 26&#xD;
+   at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs:line 41&#xD;
+   at Program.&lt;Main&gt;$(String[] args) in C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs:line 12&#xD;
+   at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+   at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+   at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+   at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory) in C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs:line 22&#xD;
+   at InvokeStub_RequestResponseContractTests..ctor(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineContactSchemas" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="c05dbfb8-a270-522d-2cad-85a52692c22b">
+      <Execution id="b6a837bb-6efc-467b-957d-47db6b3adbc0" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests" name="OpenApiDocument_ShouldDefineContactSchemas" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.GetContacts_ResponseShape_ShouldMatchContactListResponseContract" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="64d1ca9c-a7d0-1146-cc4d-5bad7a8fafad">
+      <Execution id="507c8a49-209d-4af7-b44d-bca0249464cb" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests" name="GetContacts_ResponseShape_ShouldMatchContactListResponseContract" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.GetContactById_ResponseShape_ShouldMatchContactResponseContract" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="15f6f8eb-0fa0-2ade-b115-88701ff3514f">
+      <Execution id="a3f6df4b-00f3-44d0-b9ef-4a83f47a8184" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests" name="GetContactById_ResponseShape_ShouldMatchContactResponseContract" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineErrorSchema" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="3caa6cc4-d99c-5a36-4f72-a9b9af4975d0">
+      <Execution id="3d10d5f9-2fc7-4d9f-abff-ae7c1681ea7e" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests" name="OpenApiDocument_ShouldDefineErrorSchema" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.PostContacts_RequestShape_ShouldMatchContract" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="bfb74dc0-dc16-721a-217e-e07d82ac98d9">
+      <Execution id="c562c586-50c6-4f14-8160-c39e1642d34e" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests" name="PostContacts_RequestShape_ShouldMatchContract" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.ErrorResponse_ShouldMatchErrorContract" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="3decf9dd-9e82-14fa-57ac-fe4f73cfda8d">
+      <Execution id="759de388-ebe2-4609-834c-6b8851098921" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests" name="ErrorResponse_ShouldMatchErrorContract" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldHaveSecurityRequirement" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="35e16b2f-324c-1bb4-cd53-d5d68e4a8cdd">
+      <Execution id="95d31208-12eb-498f-82e8-38a1776b57ae" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests" name="OpenApiDocument_ShouldHaveSecurityRequirement" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldBeValidAndAccessible" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="573751e9-79fe-d369-4622-f9088d459c59">
+      <Execution id="c09dbb7e-6a08-4313-aa59-172a00eb5528" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests" name="OpenApiDocument_ShouldBeValidAndAccessible" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.PostContacts_ResponseShape_ShouldMatchContactResponseContract" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="9d28449b-bfe9-12f1-1872-97ef8c7d40ac">
+      <Execution id="b9a8c99c-74b4-4c66-8aa3-d84839b30320" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests" name="PostContacts_ResponseShape_ShouldMatchContactResponseContract" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldContainDepartmentsEndpoints" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="ced874b9-7d2a-c718-8062-69df3292d376">
+      <Execution id="96b799fa-c37b-4e60-b44b-01bcfcebae36" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests" name="OpenApiDocument_ShouldContainDepartmentsEndpoints" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.ValidationError_ShouldMatchErrorContract" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="5db0e245-2937-8395-35f0-32b8d7e28c63">
+      <Execution id="7148fa67-ad1b-4d91-bbe0-d4bb11b05e44" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests" name="ValidationError_ShouldMatchErrorContract" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldContainContactsEndpoints" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="d67b2e1c-bd4f-878b-00fd-78ee5c5195bf">
+      <Execution id="a54d80b9-429b-43a7-901f-0c0daca9cba2" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests" name="OpenApiDocument_ShouldContainContactsEndpoints" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.GetDepartments_ResponseShape_ShouldMatchDepartmentListResponseContract" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="b4270528-6df3-a9e5-9467-8fc0c3c33697">
+      <Execution id="2f791366-8457-4269-99df-a700741f0dc2" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests" name="GetDepartments_ResponseShape_ShouldMatchDepartmentListResponseContract" />
+    </UnitTest>
+    <UnitTest name="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineDepartmentSchemas" storage="c:\users\user\riderprojects\lozefmessagecatalogservice\tests\lozefmessagecatalogservice.contracttests\bin\debug\net10.0\lozefmessagecatalogservice.contracttests.dll" id="221b65b3-cfd2-6d58-3402-496911689e59">
+      <Execution id="8d76ba51-01e2-4c0e-9fe7-fbac2605cc1f" />
+      <TestMethod codeBase="C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\bin\Debug\net10.0\LozefMessageCatalogService.ContractTests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests" name="OpenApiDocument_ShouldDefineDepartmentSchemas" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="5db0e245-2937-8395-35f0-32b8d7e28c63" executionId="7148fa67-ad1b-4d91-bbe0-d4bb11b05e44" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ced874b9-7d2a-c718-8062-69df3292d376" executionId="96b799fa-c37b-4e60-b44b-01bcfcebae36" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3caa6cc4-d99c-5a36-4f72-a9b9af4975d0" executionId="3d10d5f9-2fc7-4d9f-abff-ae7c1681ea7e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c05dbfb8-a270-522d-2cad-85a52692c22b" executionId="b6a837bb-6efc-467b-957d-47db6b3adbc0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="573751e9-79fe-d369-4622-f9088d459c59" executionId="c09dbb7e-6a08-4313-aa59-172a00eb5528" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b4270528-6df3-a9e5-9467-8fc0c3c33697" executionId="2f791366-8457-4269-99df-a700741f0dc2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d67b2e1c-bd4f-878b-00fd-78ee5c5195bf" executionId="a54d80b9-429b-43a7-901f-0c0daca9cba2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="64d1ca9c-a7d0-1146-cc4d-5bad7a8fafad" executionId="507c8a49-209d-4af7-b44d-bca0249464cb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bfb74dc0-dc16-721a-217e-e07d82ac98d9" executionId="c562c586-50c6-4f14-8160-c39e1642d34e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="221b65b3-cfd2-6d58-3402-496911689e59" executionId="8d76ba51-01e2-4c0e-9fe7-fbac2605cc1f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="35e16b2f-324c-1bb4-cd53-d5d68e4a8cdd" executionId="95d31208-12eb-498f-82e8-38a1776b57ae" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="15f6f8eb-0fa0-2ade-b115-88701ff3514f" executionId="a3f6df4b-00f3-44d0-b9ef-4a83f47a8184" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3decf9dd-9e82-14fa-57ac-fe4f73cfda8d" executionId="759de388-ebe2-4609-834c-6b8851098921" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9d28449b-bfe9-12f1-1872-97ef8c7d40ac" executionId="b9a8c99c-74b4-4c66-8aa3-d84839b30320" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Resultados que não estão em uma lista" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="Todos os resultados carregados" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="14" executed="14" passed="0" failed="14" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 10.0.15)&#xD;
+[xUnit.net 00:00:00.11]   Discovering: LozefMessageCatalogService.ContractTests&#xD;
+[xUnit.net 00:00:00.15]   Discovered:  LozefMessageCatalogService.ContractTests&#xD;
+[xUnit.net 00:00:00.15]   Starting:    LozefMessageCatalogService.ContractTests&#xD;
+[xUnit.net 00:00:00.30]       System.InvalidOperationException : AppConfig is already initialized.&#xD;
+[xUnit.net 00:00:00.31]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.31]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs(26,0): at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration)&#xD;
+[xUnit.net 00:00:00.31]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs(41,0): at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)&#xD;
+[xUnit.net 00:00:00.31]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs(12,0): at Program.&lt;Main&gt;$(String[] args)&#xD;
+[xUnit.net 00:00:00.31]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+[xUnit.net 00:00:00.31]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)&#xD;
+[xUnit.net 00:00:00.31]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.31]            at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+[xUnit.net 00:00:00.31]            at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+[xUnit.net 00:00:00.31]            at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+[xUnit.net 00:00:00.31]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.31]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.31]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+[xUnit.net 00:00:00.31]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+[xUnit.net 00:00:00.31]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.31]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.31]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+[xUnit.net 00:00:00.31]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+[xUnit.net 00:00:00.31]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs(22,0): at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory)&#xD;
+[xUnit.net 00:00:00.31]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Constructor(Object obj, IntPtr* args)&#xD;
+[xUnit.net 00:00:00.31]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)&#xD;
+[xUnit.net 00:00:00.31]       System.InvalidOperationException : AppConfig is already initialized.&#xD;
+[xUnit.net 00:00:00.32]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs(26,0): at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration)&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs(41,0): at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs(12,0): at Program.&lt;Main&gt;$(String[] args)&#xD;
+[xUnit.net 00:00:00.32]            at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.32]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.32]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs(22,0): at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory)&#xD;
+[xUnit.net 00:00:00.32]            at InvokeStub_RequestResponseContractTests..ctor(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.32]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.32]       System.InvalidOperationException : AppConfig is already initialized.&#xD;
+[xUnit.net 00:00:00.32]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs(26,0): at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration)&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs(41,0): at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs(12,0): at Program.&lt;Main&gt;$(String[] args)&#xD;
+[xUnit.net 00:00:00.32]            at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.32]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.32]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs(22,0): at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory)&#xD;
+[xUnit.net 00:00:00.32]            at InvokeStub_RequestResponseContractTests..ctor(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.32]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.32]       System.InvalidOperationException : AppConfig is already initialized.&#xD;
+[xUnit.net 00:00:00.32]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs(26,0): at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration)&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs(41,0): at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs(12,0): at Program.&lt;Main&gt;$(String[] args)&#xD;
+[xUnit.net 00:00:00.32]            at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.32]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.32]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs(22,0): at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory)&#xD;
+[xUnit.net 00:00:00.32]            at InvokeStub_RequestResponseContractTests..ctor(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.32]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.32]       System.InvalidOperationException : AppConfig is already initialized.&#xD;
+[xUnit.net 00:00:00.32]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs(26,0): at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration)&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs(41,0): at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs(12,0): at Program.&lt;Main&gt;$(String[] args)&#xD;
+[xUnit.net 00:00:00.32]            at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.32]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.32]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+[xUnit.net 00:00:00.32]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs(22,0): at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory)&#xD;
+[xUnit.net 00:00:00.32]            at InvokeStub_RequestResponseContractTests..ctor(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.32]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.33]       System.InvalidOperationException : AppConfig is already initialized.&#xD;
+[xUnit.net 00:00:00.33]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.33]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs(26,0): at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration)&#xD;
+[xUnit.net 00:00:00.33]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs(41,0): at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)&#xD;
+[xUnit.net 00:00:00.33]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs(12,0): at Program.&lt;Main&gt;$(String[] args)&#xD;
+[xUnit.net 00:00:00.33]            at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.33]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.33]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.33]            at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+[xUnit.net 00:00:00.33]            at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+[xUnit.net 00:00:00.33]            at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+[xUnit.net 00:00:00.33]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.33]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.33]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+[xUnit.net 00:00:00.33]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+[xUnit.net 00:00:00.33]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.33]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.33]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+[xUnit.net 00:00:00.33]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+[xUnit.net 00:00:00.33]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs(22,0): at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory)&#xD;
+[xUnit.net 00:00:00.33]            at InvokeStub_RequestResponseContractTests..ctor(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.33]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.34]       System.InvalidOperationException : AppConfig is already initialized.&#xD;
+[xUnit.net 00:00:00.34]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.34]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs(26,0): at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration)&#xD;
+[xUnit.net 00:00:00.34]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs(41,0): at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)&#xD;
+[xUnit.net 00:00:00.34]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs(12,0): at Program.&lt;Main&gt;$(String[] args)&#xD;
+[xUnit.net 00:00:00.34]            at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.34]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.34]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.34]            at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+[xUnit.net 00:00:00.34]            at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+[xUnit.net 00:00:00.34]            at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+[xUnit.net 00:00:00.34]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.34]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.34]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+[xUnit.net 00:00:00.34]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+[xUnit.net 00:00:00.34]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.34]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.34]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+[xUnit.net 00:00:00.34]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+[xUnit.net 00:00:00.34]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\RequestResponseContractTests.cs(22,0): at LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests..ctor(WebApplicationFactory`1 factory)&#xD;
+[xUnit.net 00:00:00.34]            at InvokeStub_RequestResponseContractTests..ctor(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.34]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+info: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[63]&#xD;
+      User profile is available. Using 'C:\Users\User\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]&#xD;
+      Request starting HTTP/1.1 GET http://localhost/openapi/v1.json - - -&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]&#xD;
+      Executing endpoint 'HTTP: GET /openapi/{documentName}.json'&#xD;
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]&#xD;
+      Executed endpoint 'HTTP: GET /openapi/{documentName}.json'&#xD;
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]&#xD;
+      Request finished HTTP/1.1 GET http://localhost/openapi/v1.json - 200 - application/json;charset=utf-8 191.4221ms&#xD;
+[xUnit.net 00:00:00.77]       Expected doc.RootElement.GetProperty("info").GetProperty("title").GetString() to be "Lozef Message Catalog API" with a length of 25, but "LozefMessageCatalogService.Adapter.WebAPI | v1" has a length of 46, differs near "Mes" (index 5).&#xD;
+[xUnit.net 00:00:00.77]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.77]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:00.77]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:00.77]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:00.77]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.77]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.77]            at FluentAssertions.Primitives.StringEqualityValidator.ValidateAgainstLengthDifferences()&#xD;
+[xUnit.net 00:00:00.77]            at FluentAssertions.Primitives.StringValidator.Validate()&#xD;
+[xUnit.net 00:00:00.77]            at FluentAssertions.Primitives.StringAssertions`1.Be(String expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.77]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs(70,0): at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldBeValidAndAccessible()&#xD;
+[xUnit.net 00:00:00.77]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.77]       System.InvalidOperationException : AppConfig is already initialized.&#xD;
+[xUnit.net 00:00:00.77]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.77]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs(26,0): at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration)&#xD;
+[xUnit.net 00:00:00.77]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs(41,0): at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)&#xD;
+[xUnit.net 00:00:00.77]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs(12,0): at Program.&lt;Main&gt;$(String[] args)&#xD;
+[xUnit.net 00:00:00.77]            at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.77]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.77]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.77]            at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+[xUnit.net 00:00:00.77]            at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+[xUnit.net 00:00:00.77]            at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+[xUnit.net 00:00:00.77]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.77]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.77]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+[xUnit.net 00:00:00.77]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+[xUnit.net 00:00:00.77]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.77]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.77]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+[xUnit.net 00:00:00.77]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+[xUnit.net 00:00:00.77]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs(26,0): at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.CreateClient()&#xD;
+[xUnit.net 00:00:00.77]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs(111,0): at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldContainDepartmentsEndpoints()&#xD;
+[xUnit.net 00:00:00.77]         --- End of stack trace from previous location ---&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:00.81]       System.InvalidOperationException : AppConfig is already initialized.&#xD;
+[xUnit.net 00:00:00.81]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.81]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs(26,0): at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration)&#xD;
+[xUnit.net 00:00:00.81]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs(41,0): at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)&#xD;
+[xUnit.net 00:00:00.81]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs(12,0): at Program.&lt;Main&gt;$(String[] args)&#xD;
+[xUnit.net 00:00:00.81]            at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.81]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.81]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+[xUnit.net 00:00:00.81]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs(26,0): at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.CreateClient()&#xD;
+[xUnit.net 00:00:00.81]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs(179,0): at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineErrorSchema()&#xD;
+[xUnit.net 00:00:00.81]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.81]       System.InvalidOperationException : AppConfig is already initialized.&#xD;
+[xUnit.net 00:00:00.81]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.81]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs(26,0): at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration)&#xD;
+[xUnit.net 00:00:00.81]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs(41,0): at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)&#xD;
+[xUnit.net 00:00:00.81]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs(12,0): at Program.&lt;Main&gt;$(String[] args)&#xD;
+[xUnit.net 00:00:00.81]            at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.81]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.81]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+[xUnit.net 00:00:00.81]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+[xUnit.net 00:00:00.81]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs(26,0): at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.CreateClient()&#xD;
+[xUnit.net 00:00:00.81]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs(128,0): at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineContactSchemas()&#xD;
+[xUnit.net 00:00:00.81]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.81]       System.InvalidOperationException : AppConfig is already initialized.&#xD;
+[xUnit.net 00:00:00.81]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.81]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs(26,0): at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration)&#xD;
+[xUnit.net 00:00:00.81]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs(41,0): at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)&#xD;
+[xUnit.net 00:00:00.81]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs(12,0): at Program.&lt;Main&gt;$(String[] args)&#xD;
+[xUnit.net 00:00:00.81]            at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.82]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.82]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+[xUnit.net 00:00:00.82]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs(26,0): at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.CreateClient()&#xD;
+[xUnit.net 00:00:00.82]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs(198,0): at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldHaveSecurityRequirement()&#xD;
+[xUnit.net 00:00:00.82]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.82]       System.InvalidOperationException : AppConfig is already initialized.&#xD;
+[xUnit.net 00:00:00.82]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.82]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs(26,0): at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration)&#xD;
+[xUnit.net 00:00:00.82]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs(41,0): at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)&#xD;
+[xUnit.net 00:00:00.82]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs(12,0): at Program.&lt;Main&gt;$(String[] args)&#xD;
+[xUnit.net 00:00:00.82]            at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.82]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.82]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+[xUnit.net 00:00:00.82]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs(26,0): at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.CreateClient()&#xD;
+[xUnit.net 00:00:00.82]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs(157,0): at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineDepartmentSchemas()&#xD;
+[xUnit.net 00:00:00.82]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.82]       System.InvalidOperationException : AppConfig is already initialized.&#xD;
+[xUnit.net 00:00:00.82]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.82]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\core\LozefMessageCatalogService.Core.Utils\Configuration\AppConfig.cs(26,0): at LozefMessageCatalogService.Core.Utils.Configuration.AppConfig.Initialize(IConfiguration configuration)&#xD;
+[xUnit.net 00:00:00.82]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Configuration\WebApiConfiguration.cs(41,0): at LozefMessageCatalogService.Adapter.WebAPI.Configuration.WebApiConfiguration.AddWebApiServices(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)&#xD;
+[xUnit.net 00:00:00.82]         C:\Users\User\RiderProjects\LozefMessageCatalogService\src\adapters\LozefMessageCatalogService.Adapter.WebAPI\Program.cs(12,0): at Program.&lt;Main&gt;$(String[] args)&#xD;
+[xUnit.net 00:00:00.82]            at InvokeStub_Program.&lt;Main&gt;$(Object, Span`1)&#xD;
+[xUnit.net 00:00:00.82]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:00.82]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.Extensions.Hosting.HostFactoryResolver.HostingListener.CreateHost()&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.Extensions.Hosting.HostFactoryResolver.&lt;&gt;c__DisplayClass10_0.&lt;ResolveHostFactory&gt;b__0(String[] args)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.DeferredHostBuilder.Build()&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.DelegatedWebApplicationFactory.CreateHost(IHostBuilder builder)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.ConfigureHostBuilder(IHostBuilder hostBuilder)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.StartServer()&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateDefaultClient(Uri baseAddress, DelegatingHandler[] handlers)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient(WebApplicationFactoryClientOptions options)&#xD;
+[xUnit.net 00:00:00.82]            at Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1.CreateClient()&#xD;
+[xUnit.net 00:00:00.82]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs(26,0): at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.CreateClient()&#xD;
+[xUnit.net 00:00:00.82]         C:\Users\User\RiderProjects\LozefMessageCatalogService\tests\LozefMessageCatalogService.ContractTests\OpenApi\OpenApiContractTests.cs(78,0): at LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldContainContactsEndpoints()&#xD;
+[xUnit.net 00:00:00.82]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.82]   Finished:    LozefMessageCatalogService.ContractTests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.1401436-03:00">
+        <Text>[xUnit.net 00:00:00.30]     LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.ErrorResponse_ShouldMatchErrorContract [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.1507204-03:00">
+        <Text>[xUnit.net 00:00:00.31]     LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.PostContacts_RequestShape_ShouldMatchContract [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.1528977-03:00">
+        <Text>[xUnit.net 00:00:00.32]     LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.GetDepartments_ResponseShape_ShouldMatchDepartmentListResponseContract [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.1539708-03:00">
+        <Text>[xUnit.net 00:00:00.32]     LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.ValidationError_ShouldMatchErrorContract [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.1574284-03:00">
+        <Text>[xUnit.net 00:00:00.32]     LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.GetContactById_ResponseShape_ShouldMatchContactResponseContract [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.1627770-03:00">
+        <Text>[xUnit.net 00:00:00.33]     LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.GetContacts_ResponseShape_ShouldMatchContactListResponseContract [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.1746703-03:00">
+        <Text>[xUnit.net 00:00:00.33]     LozefMessageCatalogService.ContractTests.OpenApi.RequestResponseContractTests.PostContacts_ResponseShape_ShouldMatchContactResponseContract [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.6013654-03:00">
+        <Text>[xUnit.net 00:00:00.77]     LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldBeValidAndAccessible [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.6053116-03:00">
+        <Text>[xUnit.net 00:00:00.77]     LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldContainDepartmentsEndpoints [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.6897309-03:00">
+        <Text>[xUnit.net 00:00:00.81]     LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineErrorSchema [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.6897868-03:00">
+        <Text>[xUnit.net 00:00:00.81]     LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineContactSchemas [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.6898357-03:00">
+        <Text>[xUnit.net 00:00:00.81]     LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldHaveSecurityRequirement [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.6898792-03:00">
+        <Text>[xUnit.net 00:00:00.82]     LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldDefineDepartmentSchemas [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-KA86537" outcome="Error" timestamp="2026-11-23T15:53:29.6899236-03:00">
+        <Text>[xUnit.net 00:00:00.82]     LozefMessageCatalogService.ContractTests.OpenApi.OpenApiContractTests.OpenApiDocument_ShouldContainContactsEndpoints [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

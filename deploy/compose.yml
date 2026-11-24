@@ -1,0 +1,108 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    container_name: lozef-catalog-postgres
+    environment:
+      POSTGRES_USER: catalog
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_DB: catalog
+    secrets:
+      - postgres_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalog -d catalog"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+
+  mongodb:
+    image: mongo:8.0.1
+    container_name: lozef-catalog-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    command: ["--replSet", "rs0", "--bind_ip_all", "--enableMajorityReadConcern", "true", "--noauth"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+
+  mongodb-init:
+    image: mongo:8.0.1
+    container_name: lozef-catalog-mongodb-init
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+        until mongosh --host mongodb --eval 'rs.initiate({_id: \"rs0\", members: [{_id: 0, host: \"mongodb:27017\"}]})'; do
+          echo 'Waiting for replica set initialization...';
+          sleep 2;
+        done
+        echo 'Replica set initialized successfully';
+      "
+
+  rabbitmq:
+    image: rabbitmq:4.0.3-management-alpine
+    container_name: lozef-catalog-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: catalog
+      RABBITMQ_DEFAULT_PASS: catalog
+      RABBITMQ_DEFAULT_VHOST: catalog
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+
+volumes:
+  postgres_data:
+    name: lozef-catalog-postgres-data
+  mongodb_data:
+    name: lozef-catalog-mongodb-data
+  mongodb_config:
+    name: lozef-catalog-mongodb-config
+  rabbitmq_data:
+    name: lozef-catalog-rabbitmq-data
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+
+networks:
+  default:
+    name: lozef-catalog-network
