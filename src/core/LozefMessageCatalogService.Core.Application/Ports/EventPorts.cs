@@ -13,7 +13,8 @@ public sealed record ClassificationResult(
     string? ReasonCode = null,
     double? Confidence = null,
     Guid? ProblemId = null,
-    string? CatalogVersion = null)
+    string? CatalogVersion = null,
+    ClassificationEvidence? Evidence = null)
 {
     public static ClassificationResult Review(string reason) =>
         new(true, null, null, null, reason, ReasonCode: reason);
@@ -21,6 +22,10 @@ public sealed record ClassificationResult(
     public static ClassificationResult Review(string reason, string reasonCode, double? confidence = null) =>
         new(true, null, null, null, reason, ReasonCode: reasonCode, Confidence: confidence);
 }
+
+/// <summary>Bounded structured audit evidence; never raw provider output or search queries.</summary>
+public sealed record ClassificationEvidence(Guid RevisionId, int SearchCalls, int TotalMatches,
+    bool Truncated, string RetrievedProblemIds, string? PriorityQuote);
 
 public interface IMessageClassifier
 {

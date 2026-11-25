@@ -26,6 +26,7 @@
         epoch++; detail = null; etag = null; intent = null; cursor = null;
         el('details').hidden = true; el('contacts').replaceChildren(); el('next').disabled = true;
         for (const id of ['original','analysis','decision']) el(id).textContent = '';
+        renderEvidence(null);
         el('modal').close();
     }
     async function list(next = false) {
@@ -44,6 +45,23 @@
             notice(page.items.length ? 'Lista atualizada.' : 'Nenhum contato nesta página.');
         } catch (error) { notice(error.message); }
     }
+    function renderEvidence(ai) {
+        const evidence = ai?.evidence, items = [];
+        const add = (label, value) => { const dt = document.createElement('dt'), dd = document.createElement('dd');
+            dt.textContent = label; dd.textContent = String(value); items.push(dt, dd); };
+        if (!evidence) add('Estado', ai ? 'Sem consulta de catálogo registrada (resultado legado ou anterior à indexação).' : 'Sem análise persistida.');
+        else {
+            add('Versão do catálogo', ai.catalogVersion || 'não informada');
+            add('Revisão publicada', evidence.revisionId);
+            add('Consultas de catálogo', `${evidence.searchCalls} (limite aplicado pelo servidor)`);
+            add('Correspondências totais', evidence.totalMatches);
+            add('Evidência truncada', evidence.truncated ? 'sim — não autoriza classificação automática' : 'não');
+            add('IDs recuperados', evidence.retrievedProblemIds || 'nenhum');
+            add('Trecho de prioridade', evidence.priorityQuote || 'não exigido (prioridade normal)');
+        }
+        add('Motivo / confiança', ai ? `${ai.reasonCode || 'não informado'} · ${ai.confidence ?? 'não informada'}` : 'não disponível');
+        el('evidence').replaceChildren(...items);
+    }
     async function load() {
         const id = el('contactId').value.trim();
         if (!guid.test(id)) { notice('Informe um protocolo UUID válido.'); return; }
@@ -57,6 +75,7 @@
             el('original').textContent = data.content;
             el('analysis').textContent = data.aiAnalysis ? JSON.stringify(data.aiAnalysis, null, 2)
                 : 'Nenhuma análise de IA persistida disponível. Contato antigo, ainda não analisado ou sem resultado confirmado. Não é uma proposta vazia nem aprovação automática.';
+            renderEvidence(data.aiAnalysis);
             el('decision').textContent = JSON.stringify({ category: data.category, priority: data.priority, subject: data.subject,
                 source: data.classificationSource, humanDecisions: data.decisions }, null, 2);
             el('edit').disabled = data.status !== 'pendingReview' || !etag;
