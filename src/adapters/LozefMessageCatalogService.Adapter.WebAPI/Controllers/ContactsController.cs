@@ -1,10 +1,12 @@
 using Asp.Versioning;
 using LozefMessageCatalogService.Adapter.WebAPI.Infrastructure;
+using LozefMessageCatalogService.Core.Application.Common;
 using LozefMessageCatalogService.Core.Application.Contracts;
 using LozefMessageCatalogService.Core.Application.Errors;
 using LozefMessageCatalogService.Core.Application.Ports;
 using LozefMessageCatalogService.Core.Application.Queries;
 using LozefMessageCatalogService.Core.Application.UseCases;
+using LozefMessageCatalogService.Core.Domain.Contacts;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LozefMessageCatalogService.Adapter.WebAPI.Controllers;
@@ -24,6 +26,8 @@ public sealed class ContactsController : ApiControllerBase
     private readonly GetContactHistory _getHistory;
     private readonly ReviewContact _reviewContact;
     private readonly ReprocessContact _reprocessContact;
+    private readonly IContactObservationQuery _observation;
+    private readonly IContactDetailsRepository _contactDetails;
 
     public ContactsController(
         IIdentityProvider identityProvider,
@@ -31,7 +35,9 @@ public sealed class ContactsController : ApiControllerBase
         GetCatalog getCatalog,
         GetContactHistory getHistory,
         ReviewContact reviewContact,
-        ReprocessContact reprocessContact)
+        ReprocessContact reprocessContact,
+        IContactObservationQuery observation,
+        IContactDetailsRepository contactDetails)
         : base(identityProvider)
     {
         _receiveContact = receiveContact;
@@ -39,6 +45,8 @@ public sealed class ContactsController : ApiControllerBase
         _getHistory = getHistory;
         _reviewContact = reviewContact;
         _reprocessContact = reprocessContact;
+        _observation = observation;
+        _contactDetails = contactDetails;
     }
 
     /// <summary>
@@ -210,6 +218,7 @@ public sealed class ContactsController : ApiControllerBase
     /// <response code="428">If-Match header required.</response>
     /// <response code="403">Operator role required.</response>
     [HttpPost("{id:guid}/review")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "operator")]
     [ProducesResponseType<ReviewContactResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status412PreconditionFailed)]
@@ -274,4 +283,80 @@ public sealed class ContactsController : ApiControllerBase
             ? Ok(response)
             : Accepted($"/api/v1/contacts/{result.ContactId}", response);
     }
+
+    /// <summary>
+    /// Operational observation of a contact: states, occurrence timeline and dispatch/failure.
+    /// Owner (customer) or authorized operator only; unknown or out-of-scope ids always 404.
+    /// </summary>
+    [HttpGet("{id:guid}/observation")]
+    [ProducesResponseType<ContactObservationResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<ActionResult<ContactObservationResponse>> GetObservation(
+        Guid id,
+        [FromQuery] long? afterSequence,
+        [FromQuery] int? pageSize,
+        CancellationToken ct)
+    {
+        var identity = CurrentIdentity;
+
+        var details = await _contactDetails.GetAsync(id, ct);
+        var isOwner = identity.CustomerId is not null
+                      && details is not null
+                      && string.Equals(identity.CustomerId, details.CustomerId, StringComparison.Ordinal);
+        if (details is null || (!identity.IsOperator && !isOwner))
+            return NotFound();
+
+        var snapshot = await _observation.GetAsync(id, Math.Max(0, afterSequence ?? 0), Math.Clamp(pageSize ?? 100, 1, 200), ct);
+        if (snapshot is null)
+            return NotFound();
+
+        Response.Headers.CacheControl = "no-store";
+
+        return Ok(new ContactObservationResponse(
+            snapshot.ContactId,
+            snapshot.Revision,
+            snapshot.BusinessStatus.ToWire(),
+            snapshot.CategoryCode is null ? null : new ObservationClassification(
+                snapshot.CategoryCode, snapshot.Priority, snapshot.Subject),
+            Review: new ObservationReview(snapshot.BusinessStatus == ContactStatus.PendingReview, null),
+            Dispatch: new ObservationDispatch(snapshot.DispatchStatus, snapshot.DepartmentId, snapshot.DepartmentCode),
+            Failure: snapshot.FailureCode is null ? null : new ObservationFailure(snapshot.FailureCode, snapshot.SafeReasonCode),
+            Occurrences: snapshot.Occurrences.Select(o => new ObservationOccurrence(
+                o.Sequence,
+                o.Stage.ToString(),
+                o.Kind.ToString(),
+                o.OccurredAt,
+                o.DurationSeconds,
+                o.SafeReasonCode)).ToList(),
+            TelemetryEvidence: "notRequested"));
+    }
 }
+
+/// <summary>Contact observation snapshot.</summary>
+public sealed record ContactObservationResponse(
+    Guid ContactId,
+    long Revision,
+    string BusinessStatus,
+    ObservationClassification? Classification,
+    ObservationReview Review,
+    ObservationDispatch Dispatch,
+    ObservationFailure? Failure,
+    IReadOnlyList<ObservationOccurrence> Occurrences,
+    string TelemetryEvidence);
+
+public sealed record ObservationClassification(string Category, string? Priority, string? Subject);
+
+public sealed record ObservationReview(bool Required, string? Reason);
+
+public sealed record ObservationDispatch(string? Status, Guid? DepartmentId, string? DepartmentCode);
+
+public sealed record ObservationFailure(string Code, string? SafeReason);
+
+public sealed record ObservationOccurrence(
+    long Sequence,
+    string Stage,
+    string Kind,
+    DateTime OccurredAt,
+    int? DurationSeconds,
+    string? SafeReasonCode);

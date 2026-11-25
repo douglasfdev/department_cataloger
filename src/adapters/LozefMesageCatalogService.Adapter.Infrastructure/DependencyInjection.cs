@@ -67,15 +67,21 @@ public static class DependencyInjection
         services.AddScoped<IRecoveryRepository, RecoveryRepository>();
         services.AddScoped<IContactQueryRepository, ContactQueryRepository>();
         services.AddScoped<IContactDetailsRepository, ContactDetailsRepository>();
+        services.AddScoped<IContactReviewQuery, ContactReviewQuery>();
         services.AddScoped<IEventHandoffStore, EventHandoffStore>();
         services.AddScoped<ITransportOutbox, TransportReceiptStore>();
         services.AddScoped<IConsumerReceiptRepository, ConsumerReceiptRepository>();
+        services.AddScoped<IOperationalOccurrenceStore, OperationalOccurrenceRepository>();
+        services.AddScoped<IProcessingAttemptStore, ProcessingAttemptRepository>();
+        services.AddScoped<IContactObservationQuery, ContactObservationQueryRepository>();
+        services.AddScoped<IOperationalIndicatorsQuery, OperationalIndicatorsQueryRepository>();
 
         // DLQ Reprocess Infrastructure
         services.AddDbContext<DlqReprocessDbContext>(o => o.UseNpgsql(connectionString));
         services.AddScoped<IDlqReprocessConfigPort, DlqReprocessConfigRepository>();
         services.AddScoped<IDlqReprocessAuditPort, DlqReprocessAuditRepository>();
         services.AddScoped<IDlqReprocessLockPort, DlqReprocessLockRepository>();
+        services.AddSingleton<IRabbitMqConnectionFactory, RabbitMqConnectionFactory>();
         services.AddScoped<IDlqMessageReaderPort, DlqMessageReader>();
         services.AddScoped<IDlqMessageRepublisherPort, DlqMessageRepublisher>();
         services.AddSingleton<IDlqReprocessMetrics, DlqReprocessMetrics>();

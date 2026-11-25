@@ -30,6 +30,7 @@ public class ClassifyContactTests
     private readonly Mock<IDispatchRepository> _dispatches;
     private readonly Mock<IProcessingOperationRepository> _operations;
     private readonly Mock<IEventHandoffStore> _handoffs;
+    private readonly Mock<IOperationalOccurrenceStore> _occurrences;
     private readonly Mock<IMessageClassifier> _classifier;
     private readonly Mock<IUnitOfWork> _unitOfWork;
     private readonly TestClock _clock;
@@ -42,14 +43,28 @@ public class ClassifyContactTests
         _dispatches = new Mock<IDispatchRepository>();
         _operations = new Mock<IProcessingOperationRepository>();
         _handoffs = new Mock<IEventHandoffStore>();
+        _occurrences = new Mock<IOperationalOccurrenceStore>();
         _classifier = new Mock<IMessageClassifier>();
         _unitOfWork = new Mock<IUnitOfWork>();
         _clock = new TestClock(new DateTime(2026, 11, 24, 12, 0, 0, DateTimeKind.Utc));
 
         _sut = new ClassifyContact(
             _contacts.Object, _departments.Object, _dispatches.Object, _operations.Object,
-            _handoffs.Object, _classifier.Object, new AutomaticClassificationPolicy(),
+            _handoffs.Object, _occurrences.Object, _classifier.Object, new AutomaticClassificationPolicy(),
             _unitOfWork.Object, _clock);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Structured_analysis_is_persisted_even_when_review_has_no_proposal(bool noProposal)
+    {
+        var contact = ReceivedContact();
+        var operation = RunningOperation(out var owner, out var token, out var version);
+        var result = noProposal ? ClassificationResult.Review("insufficient_context") : V2();
+        ArrangeSuccessfulClassification(contact, operation, owner, token, version, result);
+        await _sut.ExecuteAsync(contact.Id, 1, owner, token, version, default);
+        System.Text.Json.JsonSerializer.Deserialize<ClassificationResult>(contact.AiAnalysisJson!).Should().Be(result);
     }
 
     private static Contact ReceivedContact() => TestDataBuilder.AContact().Build();

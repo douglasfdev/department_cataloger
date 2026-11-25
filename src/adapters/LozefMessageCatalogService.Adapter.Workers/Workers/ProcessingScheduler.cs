@@ -1,3 +1,5 @@
+using LozefMessageCatalogService.Core.Application.Common;
+using LozefMessageCatalogService.Core.Application.Policies;
 using LozefMessageCatalogService.Core.Application.Ports;
 using LozefMessageCatalogService.Core.Application.UseCases;
 using LozefMessageCatalogService.Core.Domain.Common;
@@ -10,18 +12,15 @@ namespace LozefMessageCatalogService.Adapter.Workers.Workers;
 
 /// <summary>
 /// Durable scheduler for classification operations. Recovers expired leases and applies the
-/// bounded retry policy (initial + 3 retries with backoff and jitter).
+/// bounded retry policy (initial + 3 retries with backoff and jitter) defined by
+/// <see cref="OperationalPolicy.Default"/> v1.
 /// </summary>
 public sealed class ProcessingScheduler(
     IServiceScopeFactory scopeFactory,
     ILogger<ProcessingScheduler> logger) : BackgroundService
 {
     private static readonly TimeSpan Lease = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan Deadline = TimeSpan.FromSeconds(120);
-    private static readonly TimeSpan[] RetryDelays =
-    {
-        TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(60)
-    };
+    private static readonly OperationalPolicy Policy = OperationalPolicy.Default;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -54,7 +53,7 @@ public sealed class ProcessingScheduler(
                         candidate.ContactId, candidate.Stage, candidate.Generation, stoppingToken);
                     if (operation is null) continue;
 
-                    await RecoverOperation(ops, operation, DateTime.UtcNow, stoppingToken);
+                    await RecoverOperation(scope, ops, operation, DateTime.UtcNow, stoppingToken);
                 }
 
                 foreach (var candidate in due)
@@ -95,6 +94,7 @@ public sealed class ProcessingScheduler(
     /// was read so a concurrent recovery cannot silently overwrite the schedule.
     /// </summary>
     private async Task RecoverOperation(
+        IServiceScope scope,
         IProcessingOperationRepository ops,
         ProcessingOperation op,
         DateTime now,
@@ -104,6 +104,8 @@ public sealed class ProcessingScheduler(
         if (!op.IsLeaseExpired(now))
             return;
 
+        var occurrences = scope.ServiceProvider.GetRequiredService<IOperationalOccurrenceStore>();
+
         var version = op.Version;
         var leaseOwner = op.LeaseOwner ?? $"scheduler-{Environment.MachineName}";
 
@@ -111,10 +113,13 @@ public sealed class ProcessingScheduler(
         {
             op.Fail(leaseOwner, op.FencingToken, version, "deadline_exceeded", "Processing deadline exceeded.");
             await PersistRecoveryAsync(ops, op, version, ct);
+            await occurrences.AppendAsync(
+                op.ContactId, ToOperationalStage(op.Stage), OperationalKind.Failed, now,
+                op.Id, safeReasonCode: "deadline_exceeded", ct: ct);
             return;
         }
 
-        if (op.AttemptCount >= RetryDelays.Length)
+        if (op.AttemptCount >= Policy.MaxAttempts - 1)
         {
             logger.LogWarning(
                 "Operation {OperationId} for contact {ContactId} exceeded max retries",
@@ -122,15 +127,22 @@ public sealed class ProcessingScheduler(
 
             op.Fail(leaseOwner, op.FencingToken, version, "max_retries_exceeded", "Maximum retry attempts exceeded.");
             await PersistRecoveryAsync(ops, op, version, ct);
+            await occurrences.AppendAsync(
+                op.ContactId, ToOperationalStage(op.Stage), OperationalKind.Failed, now,
+                op.Id, safeReasonCode: "max_retries_exceeded", ct: ct);
             return;
         }
 
-        var delay = RetryDelays[op.AttemptCount];
+        var delayIndex = Math.Min(op.AttemptCount, Policy.RetryDelays.Count - 1);
+        var delay = Policy.RetryDelays[delayIndex];
         var jitter = TimeSpan.FromSeconds(Random.Shared.NextDouble() * delay.TotalSeconds * 0.2);
         var nextAttemptAt = now + delay + jitter;
 
         op.RecordAttempt(op.AttemptCount + 1, nextAttemptAt, "lease_expired", "Lease expired, scheduling retry.");
         await PersistRecoveryAsync(ops, op, version, ct);
+        await occurrences.AppendAsync(
+            op.ContactId, ToOperationalStage(op.Stage), OperationalKind.RetryScheduled, now,
+            op.Id, safeReasonCode: "transient_failure", ct: ct);
     }
 
     private async Task PersistRecoveryAsync(
@@ -165,6 +177,9 @@ public sealed class ProcessingScheduler(
             return;
         }
 
+        var attempts = scope.ServiceProvider.GetRequiredService<IProcessingAttemptStore>();
+        var occurrences = scope.ServiceProvider.GetRequiredService<IOperationalOccurrenceStore>();
+
         try
         {
             // Claim the operation and persist the lease/fencing token before doing any work.
@@ -174,7 +189,7 @@ public sealed class ProcessingScheduler(
             var leaseUntil = now + Lease;
 
             var expectedVersion = op.Version;
-            var fencingToken = op.Claim(leaseOwner, leaseUntil, now, Deadline);
+            var fencingToken = op.Claim(leaseOwner, leaseUntil, now, Policy.GenerationDeadline);
 
             if (!await ops.TryUpdateAsync(op, expectedVersion, ct))
             {
@@ -184,9 +199,14 @@ public sealed class ProcessingScheduler(
 
             var operationVersion = op.Version;
 
+            var attempt = await attempts.CreateAsync(
+                op.Id, op.AttemptCount + 1, fencingToken, now, ct: ct);
+
             // Execute classification. The AI call runs outside any database transaction and the
             // fencing token guards the final write.
             await classifier.ExecuteAsync(op.ContactId, op.Generation, leaseOwner, fencingToken, operationVersion, ct);
+
+            await attempts.CompleteAsync(attempt.Id, AttemptOutcome.Succeeded, DateTime.UtcNow, ct: ct);
         }
         catch (DomainException ex) when (ex.Code == "operation_lease_active")
         {
@@ -195,7 +215,17 @@ public sealed class ProcessingScheduler(
         catch (Exception ex)
         {
             logger.LogError(ex, "Classification failed for operation {OperationId}", op.Id);
+            await occurrences.AppendAsync(
+                op.ContactId, OperationalStage.Classify, OperationalKind.Interrupted, DateTime.UtcNow,
+                op.Id, safeReasonCode: "transient_failure", ct: ct);
             // The lease will expire and the retry policy will pick the operation up again.
         }
     }
+
+    private static OperationalStage ToOperationalStage(ProcessingStage stage) => stage switch
+    {
+        ProcessingStage.Classify => OperationalStage.Classify,
+        ProcessingStage.Dispatch => OperationalStage.Dispatch,
+        _ => OperationalStage.Classify
+    };
 }

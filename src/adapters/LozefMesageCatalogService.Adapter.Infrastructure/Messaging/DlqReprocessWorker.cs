@@ -1,6 +1,7 @@
 using LozefMessageCatalogService.Core.Application.Ports;
 using LozefMessageCatalogService.Core.Application.UseCases;
 using LozefMessageCatalogService.Core.Domain.Entities;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -8,8 +9,7 @@ namespace LozefMesageCatalogService.Adapter.Infrastructure.Messaging;
 
 public sealed class DlqReprocessWorker : BackgroundService
 {
-    private readonly ReprocessDlqBatchUseCase _useCase;
-    private readonly IDlqReprocessConfigPort _configPort;
+    private readonly IServiceScopeFactory _scopeFactory;
     private readonly IDlqReprocessMetrics _metrics;
     private readonly ILogger<DlqReprocessWorker> _logger;
     private PeriodicTimer? _timer;
@@ -17,13 +17,11 @@ public sealed class DlqReprocessWorker : BackgroundService
     private DlqReprocessConfig? _lastConfig;
 
     public DlqReprocessWorker(
-        ReprocessDlqBatchUseCase useCase,
-        IDlqReprocessConfigPort configPort,
+        IServiceScopeFactory scopeFactory,
         IDlqReprocessMetrics metrics,
         ILogger<DlqReprocessWorker> logger)
     {
-        _useCase = useCase;
-        _configPort = configPort;
+        _scopeFactory = scopeFactory;
         _metrics = metrics;
         _logger = logger;
     }
@@ -33,14 +31,18 @@ public sealed class DlqReprocessWorker : BackgroundService
         _logger.LogInformation("DlqReprocessWorker starting");
         
         // Initial config load
-        var config = await _configPort.GetConfigAsync(stoppingToken);
-        _lastConfig = config;
-        _lastPollingInterval = config.PollingIntervalSeconds;
-        _timer = new PeriodicTimer(TimeSpan.FromSeconds(_lastPollingInterval));
+        using (var scope = _scopeFactory.CreateScope())
+        {
+            var configPort = scope.ServiceProvider.GetRequiredService<IDlqReprocessConfigPort>();
+            var config = await configPort.GetConfigAsync(stoppingToken);
+            _lastConfig = config;
+            _lastPollingInterval = config.PollingIntervalSeconds;
+            _timer = new PeriodicTimer(TimeSpan.FromSeconds(_lastPollingInterval));
 
-        _logger.LogInformation("DlqReprocessWorker initialized: enabled={Enabled}, batchSize={BatchSize}, pollingInterval={PollingInterval}s, minAgeMinutes={MinAgeMinutes}, originalQueues={OriginalQueues}",
-            config.Enabled, config.BatchSize, config.PollingIntervalSeconds, config.MinAgeMinutes, 
-            config.OriginalQueues?.Count > 0 ? string.Join(",", config.OriginalQueues) : "<all>");
+            _logger.LogInformation("DlqReprocessWorker initialized: enabled={Enabled}, batchSize={BatchSize}, pollingInterval={PollingInterval}s, minAgeMinutes={MinAgeMinutes}, originalQueues={OriginalQueues}",
+                config.Enabled, config.BatchSize, config.PollingIntervalSeconds, config.MinAgeMinutes, 
+                config.OriginalQueues?.Count > 0 ? string.Join(",", config.OriginalQueues) : "<all>");
+        }
 
         try
         {
@@ -62,7 +64,11 @@ public sealed class DlqReprocessWorker : BackgroundService
 
     private async Task ProcessIterationAsync(CancellationToken ct)
     {
-        var config = await _configPort.GetConfigAsync(ct);
+        using var scope = _scopeFactory.CreateScope();
+        var configPort = scope.ServiceProvider.GetRequiredService<IDlqReprocessConfigPort>();
+        var useCase = scope.ServiceProvider.GetRequiredService<ReprocessDlqBatchUseCase>();
+        
+        var config = await configPort.GetConfigAsync(ct);
         
         // Check if config changed
         var configChanged = _lastConfig == null || ConfigChanged(_lastConfig, config);
@@ -97,7 +103,7 @@ public sealed class DlqReprocessWorker : BackgroundService
             return;
         }
 
-        await _useCase.ExecuteAsync(ct);
+        await useCase.ExecuteAsync(ct);
     }
 
     private static bool ConfigChanged(DlqReprocessConfig oldConfig, DlqReprocessConfig newConfig)

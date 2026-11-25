@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Revisão de contatos</title><link rel="stylesheet" href="review.css"><script src="review.js" defer></script></head>
+<body><header><h1>Revisão de contatos</h1><a id="back" href="/simulator/">Voltar ao simulador</a></header>
+<main>
+<section aria-label="Autenticação"><h2>Acesso do operador</h2><p>Credenciais somente em memória. Cabeçalhos de desenvolvimento só funcionam no ambiente Development sem JWT configurado.</p>
+<label>Modo <select id="mode"><option value="jwt">JWT</option><option value="dev">Desenvolvimento</option></select></label>
+<label>Token JWT <input id="token" type="password" autocomplete="off"></label>
+<label>Operador (desenvolvimento) <input id="operator" autocomplete="off"></label>
+<button id="connect">Conectar / atualizar</button><button id="logout">Limpar sessão</button></section>
+<p id="notice" role="status" aria-live="polite"></p>
+<section><h2>Contatos</h2><label><input id="pending" type="checkbox" checked> Somente pendentes de revisão</label><button id="list">Atualizar lista</button><ul id="contacts"></ul><button id="next" disabled>Próxima página</button>
+<form id="lookup"><label>Protocolo <input id="contactId" required pattern="[0-9a-fA-F-]{36}" autocomplete="off"></label><button>Consultar</button></form></section>
+<section id="details" hidden><h2 id="heading"></h2><button id="refresh">Atualizar contato</button><div class="columns"><article><h3>Mensagem original</h3><pre id="original"></pre></article><article><h3>Análise de IA persistida</h3><p>Resultado estruturado, não raciocínio interno. Confiança é autodeclarada, não probabilidade calibrada.</p><pre id="analysis"></pre></article></div><h3>Classificação vigente / decisões humanas</h3><pre id="decision"></pre><button id="edit" disabled>Editar / confirmar revisão</button><p>A confirmação encaminha para despacho; não confirma a entrega.</p></section>
+<dialog id="modal" aria-labelledby="modalTitle"><form id="reviewForm"><h2 id="modalTitle">Decisão humana</h2><p>A análise da IA permanece preservada. Revise todos os campos antes de confirmar.</p><label>Categoria ativa <select id="category" required></select></label><label>Prioridade <select id="priority" required><option value="">Selecione</option><option value="low">low</option><option value="normal">normal</option><option value="high">high</option><option value="urgent">urgent</option></select></label><label>Assunto <input id="subject" required maxlength="200"></label><label>Justificativa <textarea id="justification" required maxlength="1000"></textarea></label><p id="modalNotice" role="status"></p><button id="confirm" type="submit">Confirmar decisão</button><button id="cancel" type="button">Cancelar</button></form></dialog>
+</main></body></html>

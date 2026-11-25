@@ -10,13 +10,13 @@ namespace LozefMesageCatalogService.Adapter.Infrastructure.Messaging;
 
 public sealed class DlqMessageReader : IDlqMessageReaderPort
 {
-    private readonly IConnection _connection;
+    private readonly IRabbitMqConnectionFactory _connectionFactory;
     private readonly ILogger<DlqMessageReader> _logger;
     private const string DlqQueueName = "catalog.dlq";
 
-    public DlqMessageReader(IConnection connection, ILogger<DlqMessageReader> logger)
+    public DlqMessageReader(IRabbitMqConnectionFactory connectionFactory, ILogger<DlqMessageReader> logger)
     {
-        _connection = connection;
+        _connectionFactory = connectionFactory;
         _logger = logger;
     }
 
@@ -28,7 +28,8 @@ public sealed class DlqMessageReader : IDlqMessageReaderPort
     {
         var messages = new List<DlqMessage>();
 
-        var channel = await _connection.CreateChannelAsync(cancellationToken: ct);
+        var connection = await _connectionFactory.CreateConnectionAsync(ct);
+        var channel = await connection.CreateChannelAsync(cancellationToken: ct);
         try
         {
             // BasicGet is explicitly bounded; prefetch does not limit BasicGet deliveries.

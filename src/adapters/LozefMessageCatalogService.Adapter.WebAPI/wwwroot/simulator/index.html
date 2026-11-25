@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simulador de chat — observabilidade</title>
+    <link rel="stylesheet" href="simulator.css" />
+</head>
+<body>
+    <header class="banner" role="note">
+        <strong>Demonstração.</strong> Dados sintéticos; classificação por IA real; destinos de demonstração isolados.
+        Nada aqui representa atendimento real.
+    </header>
+
+    <main class="layout">
+        <section class="panel chat" aria-labelledby="chat-title">
+            <h1 id="chat-title">Chat de simulação</h1>
+
+            <div class="identity">
+                <label>Identidade de teste
+                    <input id="identity" type="text" value="demo-user" autocomplete="off" />
+                </label>
+                <button id="exit" type="button" class="secondary">Sair / limpar</button>
+            </div>
+
+            <div id="messages" class="messages" aria-live="polite"></div>
+
+            <div class="composer">
+                <textarea id="content" rows="3" maxlength="10000"
+                          placeholder="Escreva uma mensagem sintética (1–10.000 caracteres)…"></textarea>
+                <div class="actions">
+                    <button id="send" type="button">Enviar</button>
+                    <button id="new" type="button" class="secondary">Novo contato</button>
+                    <button id="lookup" type="button" class="secondary">Consultar protocolo</button>
+                </div>
+                <p id="counter" class="counter">0 / 10000</p>
+            </div>
+        </section>
+
+        <section class="panel status" aria-labelledby="status-title">
+            <h2 id="status-title">Fluxo observado</h2>
+            <div id="context" class="context">Carregando contexto…</div>
+            <dl id="summary" class="summary" hidden>
+                <dt>Protocolo</dt><dd id="protocol">—</dd>
+                <dt>Estado</dt><dd id="bizStatus">—</dd>
+                <dt>Classificação vigente</dt><dd id="proposal">—</dd>
+                <dt>Confirmação de entrega</dt><dd id="delivery">—</dd>
+                <dt>Revisão</dt><dd id="review">—</dd>
+                <dt>Falha</dt><dd id="failure">—</dd>
+            </dl>
+            <a id="reviewLink" href="/review/">Abrir revisão administrativa (operador)</a>
+            <ol id="timeline" class="timeline" aria-live="polite"></ol>
+            <p id="pollNote" class="poll-note"></p>
+        </section>
+    </main>
+
+    <script src="simulator.js"></script>
+</body>
+</html>

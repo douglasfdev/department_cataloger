@@ -144,16 +144,31 @@ public sealed class CatalogEventHandlers(
         HumanReviewPolicy reviewPolicy,
         CancellationToken ct)
     {
+        // The classification use case already applied the result to the contact in the same
+        // transaction that emitted this event. The consumer only verifies/observes; it must not
+        // reclassify or overwrite an already-decided contact.
+        if (contact.Status is ContactStatus.AwaitingDispatch or ContactStatus.PendingReview or ContactStatus.Forwarded)
+        {
+            logger.LogDebug(
+                "Contact {ContactId} already classified ({Status}); classification event observed only.",
+                contact.Id, contact.Status);
+            return;
+        }
+
         // Extract classification data from payload
         var categoryCode = payload.GetProperty("categoryCode").GetString()!;
         var priority = Enum.Parse<Priority>(payload.GetProperty("priority").GetString()!, true);
         var subject = payload.GetProperty("subject").GetString()!;
-        var catalogVersion = payload.GetProperty("catalogVersion").GetString();
+        var catalogVersion = payload.TryGetProperty("catalogVersion", out var cvProp) && cvProp.ValueKind == JsonValueKind.String
+            ? cvProp.GetString()
+            : null;
         var problemId = payload.TryGetProperty("problemId", out var pidProp) && pidProp.ValueKind == JsonValueKind.String
             ? Guid.Parse(pidProp.GetString()!)
             : (Guid?)null;
-        var needsReview = payload.GetProperty("needsReview").GetBoolean();
-        var confidence = payload.GetProperty("confidence").GetDouble();
+        var needsReview = payload.TryGetProperty("needsReview", out var nrProp) && nrProp.ValueKind == JsonValueKind.True;
+        var confidence = payload.TryGetProperty("confidence", out var confProp) && confProp.ValueKind == JsonValueKind.Number
+            ? confProp.GetDouble()
+            : 0d;
 
         // Validate catalog version matches published version (revalidation)
         var published = await catalogSnapshot.GetPublishedSnapshotAsync(ct);
@@ -207,8 +222,35 @@ public sealed class CatalogEventHandlers(
         IDepartmentInbox deptInbox,
         CancellationToken ct)
     {
+        var dispatchId = payload.TryGetProperty("dispatchId", out var didProp) && didProp.ValueKind == JsonValueKind.String
+            ? didProp.GetGuid()
+            : Guid.Empty;
         var departmentId = payload.GetProperty("departmentId").GetGuid();
-        var expectedVersion = payload.GetProperty("expectedContactVersion").GetUInt64();
+        var expectedVersion = payload.TryGetProperty("expectedContactVersion", out var evProp) && evProp.ValueKind == JsonValueKind.Number
+            ? evProp.GetUInt64()
+            : contact.Version;
+
+        // Idempotency: the classification use case already created the dispatch and marked the
+        // contact awaiting dispatch. Reuse the original dispatch identity; never create a new one.
+        var existingDispatch = await dispatchRepo.GetByContactAsync(contact.Id, ct);
+        if (existingDispatch is not null)
+        {
+            if (!await deptInbox.ExistsForDispatchAsync(existingDispatch.Id, ct))
+            {
+                var item = DepartmentWorkItem.Create(
+                    Guid.NewGuid(), existingDispatch.Id, contact.Id, existingDispatch.DepartmentId,
+                    contact.CategoryCode ?? string.Empty,
+                    contact.Priority ?? Priority.Normal,
+                    contact.Subject ?? string.Empty,
+                    DateTime.UtcNow);
+                await deptInbox.AddAsync(item, ct);
+            }
+
+            if (contact.Status == ContactStatus.AwaitingDispatch)
+                contact.MarkForwarded();
+
+            return;
+        }
 
         // Verify contact version matches (optimistic concurrency)
         if (contact.Version != expectedVersion)
@@ -236,9 +278,9 @@ public sealed class CatalogEventHandlers(
             return;
         }
 
-        // Create dispatch record
+        // Complete a missing dispatch using the original dispatch identity from the event.
         var dispatch = Dispatch.Create(
-            Guid.NewGuid(), contact.Id, departmentId, expectedVersion);
+            dispatchId == Guid.Empty ? Guid.NewGuid() : dispatchId, contact.Id, departmentId, expectedVersion);
         await dispatchRepo.AddAsync(dispatch, ct);
 
         // Create department work item (unique by dispatchId - same transaction)
@@ -251,22 +293,25 @@ public sealed class CatalogEventHandlers(
         await deptInbox.AddAsync(workItem, ct);
 
         // Mark contact as forwarded (DispatchConfirmed effect)
-        contact.MarkForwarded();
+        if (contact.Status == ContactStatus.AwaitingDispatch)
+            contact.MarkForwarded();
     }
 
     private Task HandleDispatchConfirmedAsync(JsonElement payload, Contact contact, CancellationToken ct)
     {
-        // Dispatch confirmed - contact is already forwarded by HandleDispatchRequestedAsync
-        // This event is informational for tracking/confirmation
-        contact.MarkForwarded();
+        // Dispatch confirmed - contact is already forwarded. Idempotent: only advance if still
+        // awaiting dispatch, otherwise observe only.
+        if (contact.Status == ContactStatus.AwaitingDispatch)
+            contact.MarkForwarded();
         return Task.CompletedTask;
     }
 
     private Task HandleProcessingFailedAsync(JsonElement payload, Contact contact, CancellationToken ct)
     {
-        var errorCode = payload.GetProperty("errorCode").GetString()!;
-        contact.MarkFailed();
-        // Failure details are stored in processing operation
+        var errorCode = payload.TryGetProperty("errorCode", out var ecProp) ? ecProp.GetString() : null;
+        // Failure details are stored hands-off; do not move a forwarded contact to failed.
+        if (contact.Status is not (ContactStatus.Forwarded or ContactStatus.Failed))
+            contact.MarkFailed();
         return Task.CompletedTask;
     }
 

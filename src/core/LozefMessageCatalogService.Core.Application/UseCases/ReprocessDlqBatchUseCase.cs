@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using LozefMessageCatalogService.Core.Application.Ports;
+using LozefMessageCatalogService.Core.Application.Telemetry;
 using LozefMessageCatalogService.Core.Domain.Entities;
 using Microsoft.Extensions.Logging;
 
@@ -34,9 +36,15 @@ public sealed class ReprocessDlqBatchUseCase
 
     public async Task ExecuteAsync(CancellationToken ct)
     {
+        using var batchSpan = ActivitySources.Instance.StartActivity("dlq_reprocess_batch", ActivityKind.Internal);
+
         var config = await _configPort.GetConfigAsync(ct);
         if (!config.Enabled)
         {
+            if (batchSpan?.IsAllDataRequested == true)
+            {
+                batchSpan.SetTag("dlq_reprocess.disabled", true);
+            }
             _logger.LogDebug("DLQ reprocess worker is disabled");
             return;
         }
@@ -45,6 +53,10 @@ public sealed class ReprocessDlqBatchUseCase
         var lockAcquired = await _lockPort.TryAcquireLockAsync(ct);
         if (!lockAcquired)
         {
+            if (batchSpan?.IsAllDataRequested == true)
+            {
+                batchSpan.SetTag("dlq_reprocess.lock_contention", true);
+            }
             _logger.LogDebug("Another instance is processing DLQ reprocess; skipping this iteration");
             _metrics.RecordLockContention();
             return;
@@ -58,6 +70,13 @@ public sealed class ReprocessDlqBatchUseCase
         {
             // Start audit log
             audit = await _auditPort.StartAuditAsync(workerId, ct);
+
+            if (batchSpan?.IsAllDataRequested == true)
+            {
+                batchSpan.SetTag("dlq_reprocess.batch_id", audit.BatchId.ToString());
+                batchSpan.SetTag("dlq_reprocess.worker_id", workerId.ToString());
+            }
+
             _logger.LogInformation("DLQ reprocess batch started: batch_id={BatchId}, worker_id={WorkerId}", 
                 audit.BatchId, workerId);
 
@@ -70,6 +89,11 @@ public sealed class ReprocessDlqBatchUseCase
 
             var messages = batch.Messages;
             _metrics.RecordBatchSize(messages.Count);
+
+            if (batchSpan?.IsAllDataRequested == true)
+            {
+                batchSpan.SetTag("dlq_reprocess.messages_read", messages.Count);
+            }
 
             if (messages.Count == 0)
             {
@@ -121,6 +145,15 @@ public sealed class ReprocessDlqBatchUseCase
             
             await _auditPort.CompleteAuditAsync(audit, ct);
 
+            if (batchSpan?.IsAllDataRequested == true)
+            {
+                batchSpan.SetTag("dlq_reprocess.duration_ms", stopwatch.ElapsedMilliseconds);
+                batchSpan.SetTag("dlq_reprocess.total_read", messages.Count);
+                batchSpan.SetTag("dlq_reprocess.moved", movedPerQueue.Values.Sum());
+                batchSpan.SetTag("dlq_reprocess.errors", errors);
+                batchSpan.SetTag("dlq_reprocess.status", status);
+            }
+
             _logger.LogInformation(
                 "DLQ reprocess batch completed: batch_id={BatchId}, duration_ms={DurationMs}, total_read={TotalRead}, moved={Moved}, errors={Errors}, status={Status}",
                 audit.BatchId, stopwatch.ElapsedMilliseconds, messages.Count, movedPerQueue.Values.Sum(), errors, status);
@@ -129,6 +162,12 @@ public sealed class ReprocessDlqBatchUseCase
         {
             stopwatch.Stop();
             _logger.LogError(ex, "DLQ reprocess batch failed: batch_id={BatchId}", audit?.BatchId);
+            
+            if (batchSpan?.IsAllDataRequested == true)
+            {
+                batchSpan.SetTag("dlq_reprocess.failed", true);
+                batchSpan.SetTag("dlq_reprocess.error", ex.Message);
+            }
             
             if (audit != null)
             {

@@ -1,6 +1,8 @@
+using System.Diagnostics;
 using System.Text.Json;
 using LozefMessageCatalogService.Core.Application.Errors;
 using LozefMessageCatalogService.Core.Application.Ports;
+using LozefMessageCatalogService.Core.Application.Telemetry;
 using LozefMessageCatalogService.Core.Domain.Classification;
 using LozefMessageCatalogService.Core.Domain.Contacts;
 using LozefMessageCatalogService.Core.Domain.Events;
@@ -26,16 +28,32 @@ public sealed class ReprocessContact(
 {
     public async Task<ReprocessContactResult> ExecuteAsync(ReprocessContactCommand command, CancellationToken ct)
     {
+        using var reprocessSpan = ActivitySources.Instance.StartActivity("reprocess_contact", ActivityKind.Internal);
+
         var existing = await recoveries.GetByOperationIdAsync(command.OperationId, ct);
         if (existing is not null)
         {
             var contact = await contacts.GetByIdAsync(existing.ContactId, ct)
                 ?? throw new NotFoundException("Contact not found.");
+
+            if (reprocessSpan?.IsAllDataRequested == true)
+            {
+                reprocessSpan.SetTag("contact.id", contact.Id.ToString());
+                reprocessSpan.SetTag("operation.idempotent_replay", true);
+            }
+
             return new ReprocessContactResult(contact.Id, existing.OperationId, contact.Status, AlreadyApplied: true);
         }
 
         var target = await contacts.GetByIdAsync(command.ContactId, ct)
             ?? throw new NotFoundException("Contact not found.");
+
+        if (reprocessSpan?.IsAllDataRequested == true)
+        {
+            reprocessSpan.SetTag("contact.id", command.ContactId.ToString());
+            reprocessSpan.SetTag("operation.id", command.OperationId.ToString());
+            reprocessSpan.SetTag("contact.status", target.Status.ToString());
+        }
 
         if (target.Status == ContactStatus.Forwarded)
             throw new ConflictException("already_forwarded", "Forwarded contacts cannot be reprocessed.");
@@ -64,6 +82,13 @@ public sealed class ReprocessContact(
             var operation = ProcessingOperation.Create(
                 Guid.NewGuid(), target.Id, stage, generation, "1", now);
             await operations.AddAsync(operation, ct);
+
+            if (reprocessSpan?.IsAllDataRequested == true)
+            {
+                reprocessSpan.SetTag("operation.new_id", operation.Id.ToString());
+                reprocessSpan.SetTag("operation.generation", generation);
+                reprocessSpan.SetTag("operation.stage", stage.ToString());
+            }
 
             var recovery = RecoveryRequest.Create(
                 command.OperationId, target.Id, command.ActorId, command.Justification,

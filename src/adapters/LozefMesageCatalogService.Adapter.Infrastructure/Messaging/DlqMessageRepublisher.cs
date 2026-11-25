@@ -8,12 +8,12 @@ namespace LozefMesageCatalogService.Adapter.Infrastructure.Messaging;
 
 public sealed class DlqMessageRepublisher : IDlqMessageRepublisherPort
 {
-    private readonly IConnection _connection;
+    private readonly IRabbitMqConnectionFactory _connectionFactory;
     private readonly ILogger<DlqMessageRepublisher> _logger;
 
-    public DlqMessageRepublisher(IConnection connection, ILogger<DlqMessageRepublisher> logger)
+    public DlqMessageRepublisher(IRabbitMqConnectionFactory connectionFactory, ILogger<DlqMessageRepublisher> logger)
     {
-        _connection = connection;
+        _connectionFactory = connectionFactory;
         _logger = logger;
     }
 
@@ -27,8 +27,9 @@ public sealed class DlqMessageRepublisher : IDlqMessageRepublisherPort
                 return new RepublishResult(false, "No original queue found in x-death header");
             }
 
+            var connection = await _connectionFactory.CreateConnectionAsync(ct);
             // RabbitMQ.Client 7.2.2 tracks confirms and faults BasicPublishAsync on nack/return.
-            await using var channel = await _connection.CreateChannelAsync(
+            await using var channel = await connection.CreateChannelAsync(
                 new CreateChannelOptions(publisherConfirmationsEnabled: true, publisherConfirmationTrackingEnabled: true), ct);
 
             var props = new BasicProperties();

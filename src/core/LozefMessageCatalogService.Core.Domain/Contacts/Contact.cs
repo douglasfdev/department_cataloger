@@ -34,6 +34,12 @@ public sealed class Contact : Entity
 
     public string? ClassificationSource { get; private set; }
 
+    /// <summary>Structured classifier result, retained independently of subsequent human decisions.
+    /// Null for legacy contacts or when no classification result was committed. Never raw provider output.</summary>
+    public string? AiAnalysisJson { get; private set; }
+
+    public void RecordAiAnalysis(string structuredResultJson) => AiAnalysisJson = structuredResultJson;
+
     public Guid? DepartmentId { get; private set; }
 
     /// <summary>Catalog version (semantic) used for this classification (audit).</summary>
@@ -112,7 +118,8 @@ public sealed class Contact : Entity
         string? catalogVersion = null,
         Guid? problemId = null)
     {
-        if (Status != ContactStatus.Analyzing && Status != ContactStatus.Received)
+        var humanReview = Status == ContactStatus.PendingReview && classificationSource == "manual";
+        if (!humanReview && Status != ContactStatus.Analyzing && Status != ContactStatus.Received)
             throw new DomainException("invalid_transition", $"Cannot classify from {Status}.");
         if (string.IsNullOrWhiteSpace(categoryCode))
             throw new DomainException("category_required", "Category is required.");

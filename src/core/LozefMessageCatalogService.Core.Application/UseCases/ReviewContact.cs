@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using System.Text.Json;
 using LozefMessageCatalogService.Core.Application.Errors;
 using LozefMessageCatalogService.Core.Application.Policies;
 using LozefMessageCatalogService.Core.Application.Ports;
+using LozefMessageCatalogService.Core.Application.Telemetry;
 using LozefMessageCatalogService.Core.Domain.Classification;
 using LozefMessageCatalogService.Core.Domain.Contacts;
 using LozefMessageCatalogService.Core.Domain.Departments;
@@ -33,6 +35,8 @@ public sealed class ReviewContact(
 {
     public async Task<ReviewContactResult> ExecuteAsync(ReviewContactCommand command, CancellationToken ct)
     {
+        using var reviewSpan = ActivitySources.Instance.StartActivity("review_contact", ActivityKind.Internal);
+
         var previous = await reviews.GetByOperationIdAsync(command.OperationId, ct);
         if (previous is not null)
         {
@@ -42,16 +46,32 @@ public sealed class ReviewContact(
 
             var reloaded = await contacts.GetByIdAsync(previous.ContactId, ct)
                 ?? throw new NotFoundException("Contact not found.");
+
+            if (reviewSpan?.IsAllDataRequested == true)
+            {
+                reviewSpan.SetTag("contact.id", reloaded.Id.ToString());
+                reviewSpan.SetTag("operation.idempotent_replay", true);
+            }
+
             return new ReviewContactResult(reloaded.Id, reloaded.Status, reloaded.Version, AlreadyApplied: true);
         }
 
         var contact = await contacts.GetByIdAsync(command.ContactId, ct)
             ?? throw new NotFoundException("Contact not found.");
 
-        reviewPolicy.EnsureReviewable(contact);
+        if (reviewSpan?.IsAllDataRequested == true)
+        {
+            reviewSpan.SetTag("contact.id", command.ContactId.ToString());
+            reviewSpan.SetTag("operation.id", command.OperationId.ToString());
+            reviewSpan.SetTag("review.category_code", command.CategoryCode);
+        }
 
         if (contact.Version != command.ExpectedVersion)
             throw new PreconditionFailedException("Contact version does not match If-Match.");
+
+        if (contact.Status != ContactStatus.PendingReview)
+            throw new ConflictException("review_not_pending", "Review requires pendingReview status.");
+        reviewPolicy.EnsureReviewable(contact);
 
         var category = await departments.GetCategoryAsync(command.CategoryCode, ct)
             ?? throw new ValidationException("category_invalid", "Category does not exist.");
@@ -70,7 +90,8 @@ public sealed class ReviewContact(
         {
             var expectedContactVersion = contact.Version;
             contact.ApplyClassification(category.Code, command.Priority, command.Subject, "manual", department!.Id, now);
-            await contacts.TryUpdateAsync(contact, expectedContactVersion, ct);
+            if (!await contacts.TryUpdateAsync(contact, expectedContactVersion, ct))
+                throw new PreconditionFailedException("Contact changed while review was being applied.");
 
             var dispatch = await dispatches.GetByContactAsync(contact.Id, ct);
             if (dispatch is null)
@@ -80,8 +101,10 @@ public sealed class ReviewContact(
             }
             else
             {
+                var expectedDispatchVersion = dispatch.Version;
                 dispatch.UpdateDestination(department.Id, contact.Version);
-                await dispatches.TryUpdateAsync(dispatch, dispatch.Version, ct);
+                if (!await dispatches.TryUpdateAsync(dispatch, expectedDispatchVersion, ct))
+                    throw new PreconditionFailedException("Dispatch changed while review was being applied.");
             }
 
             await reviews.AddAsync(review, ct);
@@ -93,6 +116,15 @@ public sealed class ReviewContact(
                 new { dispatchId = dispatch.Id, departmentId = department.Id, categoryCode = category.Code }), ct);
 
             await unitOfWork.CommitAsync(ct);
+
+            if (reviewSpan?.IsAllDataRequested == true)
+            {
+                reviewSpan.SetTag("review.completed", true);
+                reviewSpan.SetTag("review.category_code", category.Code);
+                reviewSpan.SetTag("review.department_id", department.Id.ToString());
+                reviewSpan.SetTag("review.dispatch_id", dispatch.Id.ToString());
+            }
+
             return new ReviewContactResult(contact.Id, contact.Status, contact.Version, AlreadyApplied: false);
         }
         catch
@@ -104,7 +136,9 @@ public sealed class ReviewContact(
 
     private static string ComputeRequestHash(ReviewContactCommand c)
     {
-        string canonical = $"{c.ContactId}|{c.CategoryCode}|{c.Priority}|{c.Subject?.Trim()}|{c.ExpectedVersion}";
+        // Structured canonical form avoids delimiter collisions and binds the audit decision/actor.
+        string canonical = JsonSerializer.Serialize(new { c.ContactId, c.CategoryCode, c.Priority,
+            Subject = c.Subject?.Trim(), Justification = c.Justification?.Trim(), c.ActorId, c.ExpectedVersion });
         return Contact.ComputeHash(canonical);
     }
 

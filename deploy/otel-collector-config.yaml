@@ -1,0 +1,81 @@
+# OpenTelemetry Collector configuration for chat observability demo
+# Receives OTLP from .NET apps, exports to Jaeger and Prometheus
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # Batch processor for efficient export
+  batch:
+    timeout: 2s
+    send_batch_max_size: 500
+    send_batch_size: 500
+  
+  # Memory limiter to prevent OOM
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 512
+    spike_limit_mib: 128
+  
+  # Resource attributes filter - remove sensitive data before export
+  resource:
+    attributes:
+      - key: "content"
+        action: delete
+      - key: "subject"
+        action: delete
+      - key: "assunto"
+        action: delete
+      - key: "problem"
+        action: delete
+      - key: "problemId"
+        action: delete
+      - key: "confidence"
+        action: delete
+      - key: "needsReview"
+        action: delete
+      - key: "customer"
+        action: delete
+      - key: "customer_id"
+        action: delete
+      - key: "department"
+        action: delete
+      - key: "traceId"
+        action: delete
+      - key: "spanId"
+        action: delete
+
+exporters:
+  # Jaeger exporter for trace visualization
+  jaeger:
+    endpoint: jaeger:14250
+    tls:
+      insecure: true
+  
+  # Prometheus exporter for metrics (scraped by existing Prometheus)
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    namespace: lozef_catalog
+    const_labels:
+      service: "lozef-catalog-chat-demo"
+    metric_expiration: 30m
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch, resource]
+      exporters: [jaeger]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch, resource]
+      exporters: [prometheus]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch, resource]
+      exporters: [jaeger]

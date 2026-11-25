@@ -92,7 +92,8 @@ public static class AuthenticationSetup
             if (!string.IsNullOrWhiteSpace(customer))
                 claims.Add(new Claim("customer_id", customer));
 
-            var identity = new ClaimsIdentity(claims, DevelopmentScheme);
+            // Match JWT's claim mapping so ASP.NET role authorization and IIdentityProvider agree.
+            var identity = new ClaimsIdentity(claims, DevelopmentScheme, "sub", "role");
             var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), DevelopmentScheme);
             return Task.FromResult(AuthenticateResult.Success(ticket));
         }

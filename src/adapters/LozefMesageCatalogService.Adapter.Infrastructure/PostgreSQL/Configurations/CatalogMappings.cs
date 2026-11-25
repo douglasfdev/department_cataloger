@@ -203,6 +203,7 @@ public sealed class DispatchConfiguration : IEntityTypeConfiguration<Dispatch>
         b.Property(x => x.ExpectedContactVersion).HasColumnName("expected_contact_version").AsBigint();
         b.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
         b.Property(x => x.ConfirmedAt).HasColumnName("confirmed_at");
+        b.Property(x => x.SafeFailureCode).HasColumnName("safe_failure_code").HasMaxLength(50);
         b.Property(x => x.Version).HasColumnName("version").AsBigint().IsConcurrencyToken();
         b.HasIndex(x => x.ContactId).IsUnique();
         b.HasOne<Contact>().WithMany().HasForeignKey(x => x.ContactId).OnDelete(DeleteBehavior.Cascade);
@@ -363,5 +364,51 @@ public sealed class PurgeRequestConfiguration : IEntityTypeConfiguration<PurgeRe
         b.Property(x => x.ContactId).HasColumnName("contact_id");
         b.Property(x => x.RequestedAt).HasColumnName("requested_at");
         b.Property(x => x.Status).HasColumnName("status").HasMaxLength(20);
+    }
+}
+
+public sealed class OperationalOccurrenceConfiguration : IEntityTypeConfiguration<OperationalOccurrence>
+{
+    public void Configure(EntityTypeBuilder<OperationalOccurrence> b)
+    {
+        b.ToTable("operational_occurrences");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).HasColumnName("id");
+        b.Property(x => x.ContactId).HasColumnName("contact_id");
+        b.Property(x => x.Sequence).HasColumnName("sequence");
+        b.Property(x => x.Stage).HasColumnName("stage").HasConversion<string>().HasMaxLength(20);
+        b.Property(x => x.Kind).HasColumnName("kind").HasConversion<string>().HasMaxLength(30);
+        b.Property(x => x.OccurredAt).HasColumnName("occurred_at");
+        b.Property(x => x.OperationId).HasColumnName("operation_id");
+        b.Property(x => x.AttemptId).HasColumnName("attempt_id");
+        b.Property(x => x.DurationSeconds).HasColumnName("duration_seconds");
+        b.Property(x => x.SafeReasonCode).HasColumnName("safe_reason_code").HasMaxLength(50);
+        b.Property(x => x.TraceId).HasColumnName("trace_id").HasMaxLength(32);
+        b.Property(x => x.SpanId).HasColumnName("span_id").HasMaxLength(16);
+        b.HasIndex(x => new { x.ContactId, x.Sequence }).IsUnique();
+        b.HasIndex(x => new { x.ContactId, x.OccurredAt });
+        b.HasIndex(x => x.OperationId);
+    }
+}
+
+public sealed class ProcessingAttemptConfiguration : IEntityTypeConfiguration<ProcessingAttempt>
+{
+    public void Configure(EntityTypeBuilder<ProcessingAttempt> b)
+    {
+        b.ToTable("processing_attempts");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Id).HasColumnName("id");
+        b.Property(x => x.OperationId).HasColumnName("operation_id");
+        b.Property(x => x.AttemptNumber).HasColumnName("attempt_number");
+        b.Property(x => x.FencingToken).HasColumnName("fencing_token");
+        b.Property(x => x.StartedAt).HasColumnName("started_at");
+        b.Property(x => x.EndedAt).HasColumnName("ended_at");
+        b.Property(x => x.Outcome).HasColumnName("outcome").HasConversion<string>().HasMaxLength(20);
+        b.Property(x => x.ErrorCode).HasColumnName("error_code").HasMaxLength(100);
+        b.Property(x => x.DurationSeconds).HasColumnName("duration_seconds");
+        b.Property(x => x.TraceId).HasColumnName("trace_id").HasMaxLength(32);
+        b.Property(x => x.SpanId).HasColumnName("span_id").HasMaxLength(16);
+        b.HasIndex(x => new { x.OperationId, x.AttemptNumber }).IsUnique();
+        b.HasIndex(x => x.OperationId);
     }
 }

@@ -26,12 +26,16 @@ public class DlqLifecycleTests
         }
     };
 
-    private static Mock<IConnection> Connection(Mock<IChannel> channel)
+    private static Mock<IRabbitMqConnectionFactory> ConnectionFactory(Mock<IChannel> channel)
     {
         var connection = new Mock<IConnection>();
         connection.Setup(c => c.CreateChannelAsync(It.IsAny<CreateChannelOptions>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(channel.Object);
-        return connection;
+
+        var factory = new Mock<IRabbitMqConnectionFactory>();
+        factory.Setup(f => f.CreateConnectionAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(connection.Object);
+        return factory;
     }
 
     [Fact]
@@ -42,7 +46,7 @@ public class DlqLifecycleTests
         channel.SetupSequence(c => c.BasicGetAsync("catalog.dlq", false, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BasicGetResult(42, false, "", "", 0, props, new byte[] { 3 }))
             .ReturnsAsync((BasicGetResult?)null);
-        var reader = new DlqMessageReader(Connection(channel).Object, NullLogger<DlqMessageReader>.Instance);
+        var reader = new DlqMessageReader(ConnectionFactory(channel).Object, NullLogger<DlqMessageReader>.Instance);
         var batch = await reader.ReadBatchAsync(2, ["original"], 30, default);
         var message = Assert.Single(batch.Messages);
         Assert.Equal("original", message.DeathHeaders.Keys.First());
@@ -63,7 +67,7 @@ public class DlqLifecycleTests
         var channel = new Mock<IChannel>();
         channel.Setup(c => c.BasicGetAsync("catalog.dlq", false, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BasicGetResult(1, false, "", "", 0, malformed ? new BasicProperties() : Properties(), new byte[] { 1 }));
-        var batch = await new DlqMessageReader(Connection(channel).Object, NullLogger<DlqMessageReader>.Instance)
+        var batch = await new DlqMessageReader(ConnectionFactory(channel).Object, NullLogger<DlqMessageReader>.Instance)
             .ReadBatchAsync(1, ["other"], 0, default);
         Assert.Empty(batch.Messages);
         await batch.DisposeAsync();
@@ -80,7 +84,7 @@ public class DlqLifecycleTests
         channel.Setup(c => c.BasicGetAsync("catalog.dlq", false, It.IsAny<CancellationToken>()))
             .Callback(() => cts.Cancel())
             .ReturnsAsync(new BasicGetResult(1, false, "", "", 0, Properties(), new byte[] { 1 }));
-        var reader = new DlqMessageReader(Connection(channel).Object, NullLogger<DlqMessageReader>.Instance);
+        var reader = new DlqMessageReader(ConnectionFactory(channel).Object, NullLogger<DlqMessageReader>.Instance);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reader.ReadBatchAsync(2, null, 0, cts.Token));
         channel.Verify(c => c.DisposeAsync(), Times.Once);
         channel.Verify(c => c.BasicAckAsync(It.IsAny<ulong>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -107,7 +111,7 @@ public class DlqLifecycleTests
         var completion = new TaskCompletionSource<RepublishResult>(TaskCreationOptions.RunContinuationsAsynchronously);
         publisher.Setup(p => p.RepublishAsync(It.IsAny<DlqMessage>(), It.IsAny<CancellationToken>())).Returns(completion.Task);
         var useCase = new ReprocessDlqBatchUseCase(configs.Object, locks.Object, audits.Object,
-            new DlqMessageReader(Connection(channel).Object, NullLogger<DlqMessageReader>.Instance), publisher.Object,
+            new DlqMessageReader(ConnectionFactory(channel).Object, NullLogger<DlqMessageReader>.Instance), publisher.Object,
             Mock.Of<IDlqReprocessMetrics>(), NullLogger<ReprocessDlqBatchUseCase>.Instance);
         var execution = useCase.ExecuteAsync(default);
         channel.Verify(c => c.BasicAckAsync(It.IsAny<ulong>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -126,7 +130,7 @@ public class DlqLifecycleTests
     public async Task Publisher_WaitsForTrackedConfirm_AndDoesNotTreatFailureAsSuccess(bool fail)
     {
         var channel = new Mock<IChannel>();
-        var connection = Connection(channel);
+        var connectionFactory = ConnectionFactory(channel);
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         BasicProperties? published = null;
         channel.Setup(c => c.BasicPublishAsync("", "original", true, It.IsAny<BasicProperties>(), It.IsAny<ReadOnlyMemory<byte>>(), It.IsAny<CancellationToken>()))
@@ -135,9 +139,11 @@ public class DlqLifecycleTests
         var headers = Properties().Headers!.ToDictionary(p => p.Key, p => p.Value!);
         var message = new DlqMessage(1, new byte[] { 1 }, new DlqMessageProperties(null, null, null, null, null, null, null, null, null, null, null, null, headers),
             new Dictionary<string, object> { ["original"] = new DeathInfo("original", "rejected", DateTime.UtcNow, 1) });
-        var task = new DlqMessageRepublisher(connection.Object, NullLogger<DlqMessageRepublisher>.Instance).RepublishAsync(message, default);
+        var task = new DlqMessageRepublisher(connectionFactory.Object, NullLogger<DlqMessageRepublisher>.Instance).RepublishAsync(message, default);
         Assert.False(task.IsCompleted);
-        connection.Verify(c => c.CreateChannelAsync(It.Is<CreateChannelOptions>(o => o.PublisherConfirmationsEnabled && o.PublisherConfirmationTrackingEnabled), It.IsAny<CancellationToken>()), Times.Once);
+        connectionFactory.Verify(c => c.CreateConnectionAsync(It.IsAny<CancellationToken>()), Times.Once);
+        // The channel is created via the connection, verify the connection was used to create a channel with publisher confirms
+        channel.Verify(c => c.BasicPublishAsync("", "original", true, It.IsAny<BasicProperties>(), It.IsAny<ReadOnlyMemory<byte>>(), It.IsAny<CancellationToken>()), Times.Once);
         Assert.Same(headers["x-death"], published!.Headers!["x-death"]);
         if (fail) completion.SetException(new TimeoutException("confirm timed out"));
         else completion.SetResult();

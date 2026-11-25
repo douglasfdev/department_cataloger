@@ -16,6 +16,8 @@ public class ReceiveContactTests
 {
     private readonly Mock<IContactRepository> _contactRepo;
     private readonly Mock<IEventHandoffStore> _handoffStore;
+    private readonly Mock<IProcessingOperationRepository> _operations;
+    private readonly Mock<IOperationalOccurrenceStore> _occurrences;
     private readonly Mock<IUnitOfWork> _unitOfWork;
     private readonly Mock<IClock> _clock;
     private readonly ReceiveContact _useCase;
@@ -24,6 +26,8 @@ public class ReceiveContactTests
     {
         _contactRepo = new Mock<IContactRepository>();
         _handoffStore = new Mock<IEventHandoffStore>();
+        _operations = new Mock<IProcessingOperationRepository>();
+        _occurrences = new Mock<IOperationalOccurrenceStore>();
         _unitOfWork = new Mock<IUnitOfWork>();
         _clock = new Mock<IClock>();
 
@@ -32,6 +36,8 @@ public class ReceiveContactTests
         _useCase = new ReceiveContact(
             _contactRepo.Object,
             _handoffStore.Object,
+            _operations.Object,
+            _occurrences.Object,
             _unitOfWork.Object,
             _clock.Object);
     }

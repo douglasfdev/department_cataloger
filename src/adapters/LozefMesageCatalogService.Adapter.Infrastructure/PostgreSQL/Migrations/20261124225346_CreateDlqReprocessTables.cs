@@ -48,10 +48,10 @@ namespace LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_dlq_reprocess_config", x => x.Id);
-                    table.CheckConstraint("ck_dlq_reprocess_config_batch_size", "batch_size BETWEEN 1 AND 1000");
-                    table.CheckConstraint("ck_dlq_reprocess_config_min_age", "min_age_minutes BETWEEN 0 AND 10080");
-                    table.CheckConstraint("ck_dlq_reprocess_config_polling", "polling_interval_seconds BETWEEN 10 AND 3600");
-                    table.CheckConstraint("ck_dlq_reprocess_config_singleton", "id = 1");
+                    table.CheckConstraint("ck_dlq_reprocess_config_batch_size", "\"BatchSize\" BETWEEN 1 AND 1000");
+                    table.CheckConstraint("ck_dlq_reprocess_config_min_age", "\"MinAgeMinutes\" BETWEEN 0 AND 10080");
+                    table.CheckConstraint("ck_dlq_reprocess_config_polling", "\"PollingIntervalSeconds\" BETWEEN 10 AND 3600");
+                    table.CheckConstraint("ck_dlq_reprocess_config_singleton", "\"Id\" = 1");
                 });
 
             migrationBuilder.CreateIndex(

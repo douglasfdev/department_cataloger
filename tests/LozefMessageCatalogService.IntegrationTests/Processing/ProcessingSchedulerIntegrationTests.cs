@@ -1,5 +1,6 @@
 using FluentAssertions;
 using LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL;
+using LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.Repositories;
 using LozefMessageCatalogService.Core.Application.Policies;
 using LozefMessageCatalogService.Core.Application.Ports;
 using LozefMessageCatalogService.Core.Application.UseCases;
@@ -144,6 +145,7 @@ public class ProcessingSchedulerIntegrationTests : IDisposable
 
         var sut = new ClassifyContact(
             _contacts, _departments, _dispatches, _operations, _handoffs,
+            new OperationalOccurrenceRepository(_db),
             classifier, new AutomaticClassificationPolicy(), _unitOfWork, new SystemClock());
 
         // Act

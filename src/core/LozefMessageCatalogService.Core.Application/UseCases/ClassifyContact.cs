@@ -1,7 +1,10 @@
+using System.Diagnostics;
 using System.Text.Json;
+using LozefMessageCatalogService.Core.Application.Common;
 using LozefMessageCatalogService.Core.Application.Errors;
 using LozefMessageCatalogService.Core.Application.Policies;
 using LozefMessageCatalogService.Core.Application.Ports;
+using LozefMessageCatalogService.Core.Application.Telemetry;
 using LozefMessageCatalogService.Core.Domain.Contacts;
 using LozefMessageCatalogService.Core.Domain.Departments;
 using LozefMessageCatalogService.Core.Domain.Events;
@@ -14,6 +17,7 @@ public sealed class ClassifyContact(
     IDispatchRepository dispatches,
     IProcessingOperationRepository operations,
     IEventHandoffStore handoffs,
+    IOperationalOccurrenceStore occurrences,
     IMessageClassifier classifier,
     IClassificationPolicy classificationPolicy,
     IUnitOfWork unitOfWork,
@@ -21,6 +25,8 @@ public sealed class ClassifyContact(
 {
     public async Task ExecuteAsync(Guid contactId, int generation, string leaseOwner, long fencingToken, ulong operationVersion, CancellationToken ct)
     {
+        using var classifySpan = ActivitySources.Instance.StartActivity("classify_contact", ActivityKind.Internal);
+        
         var contact = await contacts.GetByIdAsync(contactId, ct)
             ?? throw new NotFoundException($"Contact {contactId} not found.");
 
@@ -29,7 +35,14 @@ public sealed class ClassifyContact(
 
         // Replays of an already completed operation are idempotent: never reclassify or re-emit.
         if (operation.Status == ProcessingStatus.Completed)
+        {
+            if (classifySpan?.IsAllDataRequested == true)
+            {
+                classifySpan.SetTag("contact.id", contactId.ToString());
+                classifySpan.SetTag("operation.idempotent_replay", true);
+            }
             return;
+        }
 
         EnsureLease(operation, leaseOwner, fencingToken, operationVersion);
 
@@ -40,9 +53,48 @@ public sealed class ClassifyContact(
         var enabledCategories = await departments.GetEnabledCategoriesAsync(ct);
         var categoryCodes = enabledCategories.Select(c => c.Code).ToArray();
 
+        if (classifySpan?.IsAllDataRequested == true)
+        {
+            classifySpan.SetTag("contact.id", contactId.ToString());
+            classifySpan.SetTag("operation.id", operation.Id.ToString());
+            classifySpan.SetTag("operation.generation", generation);
+        }
+
+        var traceId = Activity.Current?.TraceId.ToString();
+        var spanId = Activity.Current?.SpanId.ToString();
+
         // The AI call happens outside any database transaction so a slow provider never holds
         // locks. The persisted lease bounds the work and the fencing token guards the commit.
+        var aiStartedAt = clock.UtcNow;
+        
+        using var aiSpan = ActivitySources.Instance.StartActivity("ai_classification", ActivityKind.Client);
+        
+        await occurrences.AppendAsync(
+            contact.Id, OperationalStage.Classify, OperationalKind.ClassifyStarted,
+            aiStartedAt, operation.Id, traceId: traceId, spanId: spanId, ct: ct);
+
         var result = await classifier.ClassifyAsync(contact, categoryCodes, ct);
+        var aiEndedAt = clock.UtcNow;
+        var aiDuration = (int)(aiEndedAt - aiStartedAt).TotalSeconds;
+        
+        if (aiSpan?.IsAllDataRequested == true)
+        {
+            aiSpan.SetTag("ai.duration_seconds", aiDuration);
+            aiSpan.SetTag("ai.needs_review", result.NeedsReview);
+            if (result.CategoryCode != null)
+            {
+                aiSpan.SetTag("ai.category_code", result.CategoryCode);
+            }
+        }
+
+        Meters.AiClassificationDuration.Record(aiDuration);
+        Meters.ContactsClassified.Add(1);
+
+        await occurrences.AppendAsync(
+            contact.Id, OperationalStage.Classify, OperationalKind.AiCompleted,
+            aiEndedAt, operation.Id, durationSeconds: aiDuration,
+            safeReasonCode: result.NeedsReview ? "review_required" : null,
+            traceId: traceId, spanId: spanId, ct: ct);
 
         Category? category = null;
         Department? department = null;
@@ -66,6 +118,9 @@ public sealed class ClassifyContact(
             // classifiers from claiming the same block.
             var seqBase = await contacts.NextSequenceAsync(contact.Id, ct);
 
+            // Commit the validated structured result with the guarded contact write, not telemetry.
+            contact.RecordAiAnalysis(JsonSerializer.Serialize(result));
+
             if (autoRoute && category is not null && department is not null)
             {
                 contact.ApplyClassification(
@@ -86,11 +141,46 @@ public sealed class ClassifyContact(
 
                 await handoffs.CreatePendingAsync(BuildEvent(
                     contact.Id, seqBase, CatalogEventTypes.ClassificationOccurred, now,
-                    new { categoryCode = category.Code, priority = result.Priority!.Value.ToString(), subject = contact.Subject }), ct);
+                    new
+                    {
+                        categoryCode = category.Code,
+                        priority = result.Priority!.Value.ToString(),
+                        subject = contact.Subject,
+                        catalogVersion = result.CatalogVersion,
+                        needsReview = false,
+                        confidence = result.Confidence,
+                        problemId = result.ProblemId,
+                        traceId,
+                        spanId
+                    }), ct);
 
                 await handoffs.CreatePendingAsync(BuildEvent(
                     contact.Id, seqBase + 1, CatalogEventTypes.DispatchRequested, now,
-                    new { dispatchId = dispatch.Id, departmentId = department.Id, categoryCode = category.Code }), ct);
+                    new
+                    {
+                        dispatchId = dispatch.Id,
+                        departmentId = department.Id,
+                        categoryCode = category.Code,
+                        expectedContactVersion = contact.Version,
+                        traceId,
+                        spanId
+                    }), ct);
+
+                await occurrences.AppendAsync(
+                    contact.Id, OperationalStage.Classify, OperationalKind.ApplyCompleted,
+                    now, operation.Id, durationSeconds: 0, traceId: traceId, spanId: spanId, ct: ct);
+
+                await occurrences.AppendAsync(
+                    contact.Id, OperationalStage.Dispatch, OperationalKind.DispatchStarted,
+                    now, operation.Id, traceId: traceId, spanId: spanId, ct: ct);
+
+                if (classifySpan?.IsAllDataRequested == true)
+                {
+                    classifySpan.SetTag("classification.auto_route", true);
+                    classifySpan.SetTag("classification.category_code", category.Code);
+                    classifySpan.SetTag("classification.department_id", department.Id.ToString());
+                    classifySpan.SetTag("classification.dispatch_id", dispatch.Id.ToString());
+                }
             }
             else
             {
@@ -101,7 +191,27 @@ public sealed class ClassifyContact(
 
                 await handoffs.CreatePendingAsync(BuildEvent(
                     contact.Id, seqBase, CatalogEventTypes.ManualReviewRequested, now,
-                    new { reason = result.ReviewReason ?? "classification_inconclusive" }), ct);
+                    new
+                    {
+                        reason = result.ReviewReason ?? "classification_inconclusive",
+                        needsReview = true,
+                        confidence = result.Confidence,
+                        catalogVersion = result.CatalogVersion,
+                        traceId,
+                        spanId
+                    }), ct);
+
+                await occurrences.AppendAsync(
+                    contact.Id, OperationalStage.Classify, OperationalKind.ReviewRequired,
+                    now, operation.Id, safeReasonCode: "review_required",
+                    traceId: traceId, spanId: spanId, ct: ct);
+
+                if (classifySpan?.IsAllDataRequested == true)
+                {
+                    classifySpan.SetTag("classification.auto_route", false);
+                    classifySpan.SetTag("classification.review_required", true);
+                    classifySpan.SetTag("classification.review_reason", result.ReviewReason ?? "classification_inconclusive");
+                }
             }
 
             operation.Complete(leaseOwner, fencingToken, operationVersion);
@@ -110,6 +220,11 @@ public sealed class ClassifyContact(
                 throw new PreconditionFailedException($"Operation {operation.Id} changed while it was being completed.");
 
             await unitOfWork.CommitAsync(ct);
+
+            if (classifySpan?.IsAllDataRequested == true)
+            {
+                classifySpan.SetTag("operation.completed", true);
+            }
         }
         catch
         {

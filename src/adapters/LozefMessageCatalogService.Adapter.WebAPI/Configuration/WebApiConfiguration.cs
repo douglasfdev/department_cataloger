@@ -16,7 +16,6 @@ using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using OpenTelemetry.Metrics;
 using OpenTelemetry.Exporter.Prometheus;
 using Scalar.AspNetCore;
 
@@ -107,17 +106,8 @@ public static class WebApiConfiguration
             services.AddCatalogWorkers();
         }
 
-        // OpenTelemetry + Prometheus metrics
-        services.AddOpenTelemetry()
-            .WithMetrics(builder =>
-            {
-                builder
-                    .AddAspNetCoreInstrumentation()
-                    .AddHttpClientInstrumentation()
-                    .AddRuntimeInstrumentation()
-                    .AddMeter("LozefMessageCatalogService.DlqReprocess")
-                    .AddPrometheusExporter();
-            });
+        // OpenTelemetry + Prometheus metrics + OTLP traces
+        services.AddCatalogTelemetry(configuration);
 
         return services;
     }
@@ -151,12 +141,25 @@ public static class WebApiConfiguration
         // Prometheus metrics endpoint
         app.MapPrometheusScrapingEndpoint();
 
+        // Static simulator assets (same-origin, no bundler)
+        app.UseDefaultFiles();
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            OnPrepareResponse = ctx =>
+            {
+                ctx.Context.Response.Headers.CacheControl = "no-store";
+            }
+        });
+
         // Authentication & Authorization
         app.UseAuthentication();
         app.UseAuthorization();
 
         // Controller routes
         app.MapControllers();
+
+        // Root convenience redirect to the simulator (demo only)
+        app.MapGet("/", () => Results.Redirect("/simulator/")).AllowAnonymous().ExcludeFromDescription();
 
         // Health endpoints
         app.MapGet("/health/live", () => Results.Ok(new { status = "live" }))

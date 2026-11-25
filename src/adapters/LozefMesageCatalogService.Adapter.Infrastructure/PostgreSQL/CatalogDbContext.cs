@@ -25,6 +25,8 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     public DbSet<CatalogRevisionSnapshotRow> CatalogRevisionSnapshots => Set<CatalogRevisionSnapshotRow>();
     public DbSet<CatalogPublicationRow> CatalogPublications => Set<CatalogPublicationRow>();
     public DbSet<CatalogAuditRow> CatalogAudits => Set<CatalogAuditRow>();
+    public DbSet<OperationalOccurrence> OperationalOccurrences => Set<OperationalOccurrence>();
+    public DbSet<ProcessingAttempt> ProcessingAttempts => Set<ProcessingAttempt>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

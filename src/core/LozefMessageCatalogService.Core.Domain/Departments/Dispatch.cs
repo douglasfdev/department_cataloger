@@ -11,6 +11,7 @@ public sealed class Dispatch : Entity
     public ulong ExpectedContactVersion { get; private set; }
     public DispatchStatus Status { get; private set; }
     public DateTime? ConfirmedAt { get; private set; }
+    public string? SafeFailureCode { get; private set; }
 
     private Dispatch() { }
 
@@ -64,6 +65,15 @@ public sealed class Dispatch : Entity
         if (Status == DispatchStatus.Confirmed)
             throw new DomainException("invalid_transition", "Cannot fail a confirmed dispatch.");
         Status = DispatchStatus.Failed;
+        Version++;
+    }
+
+    public void Fail(string safeFailureCode)
+    {
+        if (Status == DispatchStatus.Confirmed)
+            throw new DomainException("invalid_transition", "Cannot fail a confirmed dispatch.");
+        Status = DispatchStatus.Failed;
+        SafeFailureCode = safeFailureCode;
         Version++;
     }
 }
