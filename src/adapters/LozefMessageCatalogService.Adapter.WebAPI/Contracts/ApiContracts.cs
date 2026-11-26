@@ -184,6 +184,141 @@ public sealed record ProblemSummaryResponse(
     IReadOnlyList<string> Exclusions,
     IReadOnlyList<string> ProductScopes);
 
+// AI Classification Metrics responses
+public sealed record AiClassificationMetricsResponse(
+    DateTime From,
+    DateTime To,
+    long TotalContacts,
+    long ClassifiedContacts,
+    long AutoRoutedContacts,
+    long ReviewContacts,
+    long CatalogGapContacts,
+    double AutoRouteRate,
+    double ReviewRate,
+    double CatalogGapRate,
+    IReadOnlyList<DepartmentMetricsResponse> ByDepartment,
+    IReadOnlyList<ReasonCodeMetricsResponse> ByReasonCode,
+    ConfidenceDistributionResponse ConfidenceDistribution,
+    double AverageClassificationTimeSeconds,
+    IReadOnlyList<CatalogVersionMetricsResponse> ByCatalogVersion)
+{
+    public static AiClassificationMetricsResponse FromMetrics(LozefMessageCatalogService.Core.Application.Ports.AiClassificationMetrics m)
+    {
+        var byDept = m.ContactsByDepartment
+            .Select(kvp => new DepartmentMetricsResponse(
+                kvp.Key,
+                m.ContactsByDepartment.GetValueOrDefault(kvp.Key, 0),
+                m.AutoRoutedByDepartment.GetValueOrDefault(kvp.Key, 0),
+                m.ReviewByDepartment.GetValueOrDefault(kvp.Key, 0),
+                m.ContactsByDepartment.GetValueOrDefault(kvp.Key, 0) > 0
+                    ? (double)m.AutoRoutedByDepartment.GetValueOrDefault(kvp.Key, 0) / m.ContactsByDepartment[kvp.Key]
+                    : 0))
+            .OrderByDescending(x => x.TotalContacts)
+            .ToList();
+
+        var byReason = m.ReasonCodeBreakdown
+            .Select(kvp => new ReasonCodeMetricsResponse(kvp.Key, kvp.Value))
+            .OrderByDescending(x => x.Count)
+            .ToList();
+
+        var byCatalog = m.ContactsByCatalogVersion
+            .Select(kvp => new CatalogVersionMetricsResponse(kvp.Key, kvp.Value))
+            .OrderByDescending(x => x.Count)
+            .ToList();
+
+        return new AiClassificationMetricsResponse(
+            m.From, m.To,
+            m.TotalContacts,
+            m.ClassifiedContacts,
+            m.AutoRoutedContacts,
+            m.ReviewContacts,
+            m.CatalogGapContacts,
+            m.ClassifiedContacts > 0 ? (double)m.AutoRoutedContacts / m.ClassifiedContacts : 0,
+            m.ClassifiedContacts > 0 ? (double)m.ReviewContacts / m.ClassifiedContacts : 0,
+            m.ClassifiedContacts > 0 ? (double)m.CatalogGapContacts / m.ClassifiedContacts : 0,
+            byDept,
+            byReason,
+            new ConfidenceDistributionResponse(
+                m.ConfidenceDistribution.Count0_50,
+                m.ConfidenceDistribution.Count50_65,
+                m.ConfidenceDistribution.Count65_80,
+                m.ConfidenceDistribution.Count80_90,
+                m.ConfidenceDistribution.Count90_100),
+            m.AverageClassificationTimeSeconds,
+            byCatalog);
+    }
+}
+
+public sealed record DepartmentMetricsResponse(
+    string DepartmentCode,
+    long TotalContacts,
+    long AutoRouted,
+    long ReviewRequired,
+    double AutoRouteRate);
+
+public sealed record ReasonCodeMetricsResponse(
+    string ReasonCode,
+    long Count);
+
+public sealed record ConfidenceDistributionResponse(
+    long Count0_50,
+    long Count50_65,
+    long Count65_80,
+    long Count80_90,
+    long Count90_100);
+
+public sealed record CatalogVersionMetricsResponse(
+    string CatalogVersion,
+    long Count);
+
+// Lightweight summary for dashboard cards
+public sealed record AiClassificationSummaryResponse(
+    long TotalContacts,
+    long ClassifiedContacts,
+    long AutoRoutedContacts,
+    long ReviewContacts,
+    long CatalogGapContacts,
+    double AutoRouteRate,
+    double ReviewRate,
+    double AverageClassificationTimeSeconds,
+    IReadOnlyList<DepartmentMetricsResponse> TopDepartments,
+    IReadOnlyList<ReasonCodeMetricsResponse> TopReasonCodes)
+{
+    public static AiClassificationSummaryResponse FromMetrics(LozefMessageCatalogService.Core.Application.Ports.AiClassificationMetrics m)
+    {
+        var topDepts = m.ContactsByDepartment
+            .OrderByDescending(kvp => kvp.Value)
+            .Take(5)
+            .Select(kvp => new DepartmentMetricsResponse(
+                kvp.Key,
+                m.ContactsByDepartment.GetValueOrDefault(kvp.Key, 0),
+                m.AutoRoutedByDepartment.GetValueOrDefault(kvp.Key, 0),
+                m.ReviewByDepartment.GetValueOrDefault(kvp.Key, 0),
+                m.ContactsByDepartment.GetValueOrDefault(kvp.Key, 0) > 0
+                    ? (double)m.AutoRoutedByDepartment.GetValueOrDefault(kvp.Key, 0) / m.ContactsByDepartment[kvp.Key]
+                    : 0))
+            .ToList();
+
+        var topReasons = m.ReasonCodeBreakdown
+            .OrderByDescending(kvp => kvp.Value)
+            .Take(5)
+            .Select(kvp => new ReasonCodeMetricsResponse(kvp.Key, kvp.Value))
+            .ToList();
+
+        return new AiClassificationSummaryResponse(
+            m.TotalContacts,
+            m.ClassifiedContacts,
+            m.AutoRoutedContacts,
+            m.ReviewContacts,
+            m.CatalogGapContacts,
+            m.ClassifiedContacts > 0 ? (double)m.AutoRoutedContacts / m.ClassifiedContacts : 0,
+            m.ClassifiedContacts > 0 ? (double)m.ReviewContacts / m.ClassifiedContacts : 0,
+            m.AverageClassificationTimeSeconds,
+            topDepts,
+            topReasons);
+    }
+}
+
 internal static class ApiMapping
 {
     public static string ToWire(this ContactStatus status) => status switch

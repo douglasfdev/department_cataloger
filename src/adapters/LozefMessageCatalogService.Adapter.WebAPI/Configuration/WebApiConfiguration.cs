@@ -162,6 +162,9 @@ public static class WebApiConfiguration
         // Catalog endpoints (public snapshot for dashboard)
         app.MapCatalogEndpoints();
 
+        // AI Classification metrics endpoints
+        app.MapAiMetricsEndpoints();
+
         // Root convenience redirect to the simulator (demo only)
         app.MapGet("/", () => Results.Redirect("/simulator/")).AllowAnonymous().ExcludeFromDescription();
 

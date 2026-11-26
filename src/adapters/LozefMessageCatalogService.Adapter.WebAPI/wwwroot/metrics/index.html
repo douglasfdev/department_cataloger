@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Métricas de Classificação por IA</title>
+    <link rel="stylesheet" href="metrics.css" />
+</head>
+<body>
+    <header class="banner" role="note">
+        <strong>Eficiência da Classificação por IA.</strong> Métricas computadas a partir de contatos classificados (OperationalOccurrences + AiAnalysisJson).
+        <a href="/simulator/" class="link">Simulador</a>
+        <a href="/review/" class="link">Revisão</a>
+        <a href="/dashboard/" class="link">Catálogo</a>
+    </header>
+
+    <main class="layout">
+        <section class="panel controls" aria-labelledby="controls-title">
+            <h1 id="controls-title">Métricas de Classificação</h1>
+            <div class="controls-row">
+                <label>De <input id="fromDate" type="datetime-local" /></label>
+                <label>Até <input id="toDate" type="datetime-local" /></label>
+                <label>
+                    <select id="preset">
+                        <option value="1h">Última hora</option>
+                        <option value="6h" selected>Últimas 6h</option>
+                        <option value="24h">Últimas 24h</option>
+                        <option value="7d">Últimos 7 dias</option>
+                        <option value="30d">Últimos 30 dias</option>
+                    </select>
+                </label>
+                <button id="refresh" type="button">Atualizar</button>
+            </div>
+            <p id="lastUpdated" class="meta">Carregando…</p>
+        </section>
+
+        <section class="panel dashboard" aria-labelledby="metrics-title">
+            <!-- KPI Cards -->
+            <div class="kpi-grid" id="kpiGrid">
+                <article class="kpi-card">
+                    <span class="kpi-label">Total Contatos</span>
+                    <span class="kpi-value" id="kpiTotal">—</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Classificados</span>
+                    <span class="kpi-value" id="kpiClassified">—</span>
+                </article>
+                <article class="kpi-card ok">
+                    <span class="kpi-label">Roteamento Automático</span>
+                    <span class="kpi-value" id="kpiAuto">—</span>
+                    <span class="kpi-sub" id="kpiAutoRate">—</span>
+                </article>
+                <article class="kpi-card warn">
+                    <span class="kpi-label">Precisam Revisão</span>
+                    <span class="kpi-value" id="kpiReview">—</span>
+                    <span class="kpi-sub" id="kpiReviewRate">—</span>
+                </article>
+                <article class="kpi-card info">
+                    <span class="kpi-label">Catálogo Gap</span>
+                    <span class="kpi-value" id="kpiGap">—</span>
+                    <span class="kpi-sub" id="kpiGapRate">—</span>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Tempo Médio Classificação</span>
+                    <span class="kpi-value" id="kpiAvgTime">—</span>
+                </article>
+            </div>
+
+            <!-- Charts/Tables -->
+            <div class="charts-grid">
+                <article class="chart-panel">
+                    <h2>Por Departamento</h2>
+                    <div class="table-wrapper">
+                        <table id="deptTable">
+                            <thead>
+                                <tr>
+                                    <th>Departamento</th>
+                                    <th>Total</th>
+                                    <th>Auto</th>
+                                    <th>Revisão</th>
+                                    <th>Taxa Auto</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="chart-panel">
+                    <h2>Por Código de Motivo</h2>
+                    <div class="table-wrapper">
+                        <table id="reasonTable">
+                            <thead>
+                                <tr>
+                                    <th>Motivo</th>
+                                    <th>Contagem</th>
+                                    <th>%</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="chart-panel full-width">
+                    <h2>Distribuição de Confiança</h2>
+                    <div class="confidence-bars" id="confidenceBars"></div>
+                    <div class="confidence-legend">
+                        <span><span class="bar" style="background:var(--danger)"></span> 0-50%: <span id="conf0_50">0</span></span>
+                        <span><span class="bar" style="background:var(--warn)"></span> 50-65%: <span id="conf50_65">0</span></span>
+                        <span><span class="bar" style="background:#4fd1c5"></span> 65-80%: <span id="conf65_80">0</span></span>
+                        <span><span class="bar" style="background:#63b3ed"></span> 80-90%: <span id="conf80_90">0</span></span>
+                        <span><span class="bar" style="background:var(--ok)"></span> 90-100%: <span id="conf90_100">0</span></span>
+                    </div>
+                </article>
+
+                <article class="chart-panel full-width">
+                    <h2>Por Versão do Catálogo</h2>
+                    <div class="table-wrapper">
+                        <table id="catalogTable">
+                            <thead>
+                                <tr>
+                                    <th>Versão</th>
+                                    <th>Contatos</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <script src="metrics.js"></script>
+</body>
+</html>

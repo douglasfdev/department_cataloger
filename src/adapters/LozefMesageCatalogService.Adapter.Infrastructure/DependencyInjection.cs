@@ -79,6 +79,7 @@ public static class DependencyInjection
         services.AddScoped<IProcessingAttemptStore, ProcessingAttemptRepository>();
         services.AddScoped<IContactObservationQuery, ContactObservationQueryRepository>();
         services.AddScoped<IOperationalIndicatorsQuery, OperationalIndicatorsQueryRepository>();
+        services.AddScoped<IAiMetricsQuery, AiMetricsQueryRepository>();
 
         // DLQ Reprocess Infrastructure
         services.AddDbContext<DlqReprocessDbContext>(o => o.UseNpgsql(connectionString));
