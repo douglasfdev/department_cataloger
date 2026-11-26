@@ -59,7 +59,11 @@ public static class DependencyInjection
 
         // Repositories
         services.AddScoped<IContactRepository, ContactRepository>();
-        services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+        services.AddScoped<IDepartmentRepository>(sp =>
+            new DepartmentRepository(
+                sp.GetRequiredService<CatalogDbContext>(),
+                sp.GetRequiredService<ICatalogSnapshotPort>(),
+                sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<DepartmentRepository>>()));
         services.AddScoped<IDispatchRepository, DispatchRepository>();
         services.AddScoped<IDepartmentInbox, DepartmentInbox>();
         services.AddScoped<IProcessingOperationRepository, ProcessingOperationRepository>();
@@ -108,6 +112,7 @@ public static class DependencyInjection
             return new ResilientMessageClassifier(
                 sp.GetRequiredService<OpenAiCompatibleMessageClassifier>(),
                 sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiOptions>>(),
+                sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<CatalogOptions>>(),
                 sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<ResilientMessageClassifier>>());
         });
 
@@ -118,7 +123,8 @@ public static class DependencyInjection
                 sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiOptions>>(),
                 sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<CatalogOptions>>(),
                 sp.GetRequiredService<ICatalogSnapshotPort>(),
-                sp.GetRequiredService<ITextNormalizer>()));
+                sp.GetRequiredService<ITextNormalizer>(),
+                sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<OpenAiCompatibleMessageClassifier>>()));
 
         // Policies and use cases
         services.AddSingleton<IClassificationPolicy>(sp =>

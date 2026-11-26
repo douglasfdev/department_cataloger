@@ -6,6 +6,8 @@ using LozefMesageCatalogService.Adapter.Infrastructure.Configuration;
 using LozefMessageCatalogService.Core.Application.Policies;
 using LozefMessageCatalogService.Core.Application.Ports;
 using LozefMessageCatalogService.Core.Domain.Contacts;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 
@@ -32,7 +34,8 @@ public sealed class OpenAiClassifierToolLoopTests
         });
         var catalog = Options.Create(new CatalogOptions { MinConfidence = 0.85, MaxSearchCalls = 2 });
         var classifier = new OpenAiCompatibleMessageClassifier(new HttpClient(handler), options, catalog, snapshot,
-            new CatalogTextNormalizer(new NormalizationPolicy("1.0", true, true, true, true, [])));
+            new CatalogTextNormalizer(new NormalizationPolicy("1.0", true, true, true, true, [])),
+            NullLogger<OpenAiCompatibleMessageClassifier>.Instance);
         var contact = Contact.Create(Guid.NewGuid(), "customer", "web", Guid.NewGuid().ToString(),
             content, DateTime.UtcNow);
         return (await classifier.ClassifyAsync(contact, ["TECH"], CancellationToken.None), handler);

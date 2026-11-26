@@ -7,6 +7,7 @@ using LozefMesageCatalogService.Adapter.Infrastructure;
 using LozefMesageCatalogService.Adapter.Infrastructure.Messaging;
 using LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL;
 using LozefMessageCatalogService.Adapter.WebAPI.Controllers;
+using LozefMessageCatalogService.Adapter.WebAPI.Endpoints;
 using LozefMessageCatalogService.Adapter.WebAPI.Infrastructure;
 using LozefMessageCatalogService.Adapter.Workers;
 using LozefMessageCatalogService.Core.Utils.Configuration;
@@ -157,6 +158,9 @@ public static class WebApiConfiguration
 
         // Controller routes
         app.MapControllers();
+
+        // Catalog endpoints (public snapshot for dashboard)
+        app.MapCatalogEndpoints();
 
         // Root convenience redirect to the simulator (demo only)
         app.MapGet("/", () => Results.Redirect("/simulator/")).AllowAnonymous().ExcludeFromDescription();

@@ -161,6 +161,15 @@ public sealed class CatalogAdministrationRepository(
         {
             if (!departments.ContainsKey(category.DepartmentId))
                 errors.Add(new("department_inactive", $"Category {category.Code} has no active department.", "Category", category.Code));
+            try
+            {
+                // Category fields are validated by the domain, not only the department link.
+                Category.Create(category.Code, category.Name, category.Description, category.DepartmentId, category.Enabled);
+            }
+            catch (Exception ex) when (ex is DomainException)
+            {
+                errors.Add(new("category_invalid", ex.Message, "Category", category.Code));
+            }
         }
         foreach (var p in content.Problems)
         {

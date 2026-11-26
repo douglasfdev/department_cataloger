@@ -50,9 +50,12 @@ public sealed class CatalogCandidateRepository(
         foreach (var category in snapshot.Categories.Where(c => c.Enabled))
         foreach (var problem in category.Problems.Where(p => p.Enabled && p.AppliesToProduct(productScope)))
         {
+            // A category can reference a department that was deactivated after the snapshot was
+            // taken. Such a category is not routable, so it must not become a candidate.
+            var department = snapshot.Departments.FirstOrDefault(d => d.Id == category.DepartmentId && d.Active);
+            if (department is null) continue;
             var (score, reason) = Score(normalizedText, problem);
             if (score <= 0) continue;
-            var department = snapshot.Departments.First(d => d.Id == category.DepartmentId);
             candidates.Add(new(problem, category, department, score, reason));
         }
 

@@ -1,27 +1,81 @@
 using LozefMessageCatalogService.Core.Application.Ports;
 using LozefMessageCatalogService.Core.Domain.Classification;
+using LozefMessageCatalogService.Core.Domain.Common;
 using LozefMessageCatalogService.Core.Domain.Contacts;
 using LozefMessageCatalogService.Core.Domain.Departments;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL;
 
-public sealed class DepartmentRepository(CatalogDbContext db) : IDepartmentRepository
+public sealed class DepartmentRepository(CatalogDbContext db, ICatalogSnapshotPort snapshots, ILogger<DepartmentRepository> logger) : IDepartmentRepository
 {
+    private readonly ILogger<DepartmentRepository> _logger = logger;
+
     public Task<Department?> GetByIdAsync(Guid id, CancellationToken ct)
         => db.Departments.FirstOrDefaultAsync(d => d.Id == id, ct);
 
     public Task<Department?> GetByCodeAsync(string code, CancellationToken ct)
         => db.Departments.FirstOrDefaultAsync(d => d.Code == code, ct);
 
-    public Task<Category?> GetCategoryAsync(string code, CancellationToken ct)
-        => db.Categories.FirstOrDefaultAsync(c => c.Code == code, ct);
+    // The published snapshot is the operational catalog. The categories table is only a legacy
+    // projection that is not refreshed on publication, so reading it directly hides every category
+    // added through the versioned catalog. Fall back to the projection only when nothing is published.
+    public async Task<Category?> GetCategoryAsync(string code, CancellationToken ct)
+    {
+        var snapshot = await snapshots.GetPublishedSnapshotAsync(ct);
+        if (snapshot is not null)
+            return snapshot.Categories
+                .Where(c => string.Equals(c.Code, code, StringComparison.OrdinalIgnoreCase))
+                .Select(TryMap)
+                .FirstOrDefault(c => c is not null);
+        return await db.Categories.FirstOrDefaultAsync(c => c.Code == code, ct);
+    }
 
-    public Task<bool> CategoryEnabledAsync(string code, CancellationToken ct)
-        => db.Categories.AnyAsync(c => c.Code == code && c.Enabled, ct);
+    public async Task<bool> CategoryEnabledAsync(string code, CancellationToken ct)
+    {
+        var snapshot = await snapshots.GetPublishedSnapshotAsync(ct);
+        if (snapshot is not null)
+            return snapshot.Categories.Any(c =>
+                string.Equals(c.Code, code, StringComparison.OrdinalIgnoreCase) && c.Enabled);
+        return await db.Categories.AnyAsync(c => c.Code == code && c.Enabled, ct);
+    }
 
     public async Task<IReadOnlyList<Category>> GetEnabledCategoriesAsync(CancellationToken ct)
-        => await db.Categories.Where(c => c.Enabled).ToListAsync(ct);
+    {
+        var snapshot = await snapshots.GetPublishedSnapshotAsync(ct);
+        if (snapshot is not null)
+        {
+            var enabled = snapshot.Categories.Where(c => c.Enabled).ToList();
+            _logger.LogDebug("GetEnabledCategoriesAsync: snapshot has {Count} enabled categories: {Codes}", 
+                enabled.Count, string.Join(", ", enabled.Select(c => c.Code)));
+            var mapped = MapMany(enabled).ToList();
+            _logger.LogDebug("GetEnabledCategoriesAsync: after MapMany: {Count} categories: {Codes}",
+                mapped.Count, string.Join(", ", mapped.Select(c => c.Code)));
+            return mapped;
+        }
+        var fallback = await db.Categories.Where(c => c.Enabled).ToListAsync(ct);
+        _logger.LogDebug("GetEnabledCategoriesAsync: fallback to db.Categories, got {Count}", fallback.Count);
+        return fallback;
+    }
+
+    private Category? TryMap(CategorySnapshot category)
+    {
+        try
+        {
+            return Category.Create(category.Code, category.Name, category.Description,
+                category.DepartmentId, category.Enabled);
+        }
+        catch (LozefMessageCatalogService.Core.Domain.Common.DomainException ex)
+        {
+            // A malformed entry must not break classification or review for the rest of the catalog.
+            _logger.LogDebug("TryMap failed for category {Code}: {Error}", category.Code, ex.Message);
+            return null;
+        }
+    }
+
+    private IEnumerable<Category> MapMany(IEnumerable<CategorySnapshot> categories) =>
+        categories.Select(TryMap).Where(c => c is not null).Cast<Category>();
 }
 
 public sealed class DispatchRepository(CatalogDbContext db) : IDispatchRepository

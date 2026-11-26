@@ -98,7 +98,11 @@ public sealed class ClassifyContact(
 
         Category? category = null;
         Department? department = null;
-        if (!result.NeedsReview && result.CategoryCode is not null)
+        bool isCatalogGap = string.Equals(result.ReasonCode, "catalog_gap", StringComparison.Ordinal);
+        
+        // For catalog_gap: we have a category but no problemId, so we can route to department
+        // For normal classification: only route if !NeedsReview
+        if ((!result.NeedsReview || isCatalogGap) && result.CategoryCode is not null)
         {
             category = enabledCategories.FirstOrDefault(c => string.Equals(c.Code, result.CategoryCode, StringComparison.OrdinalIgnoreCase));
             if (category is not null)
@@ -107,6 +111,9 @@ public sealed class ClassifyContact(
 
         var autoRoute = classificationPolicy.ShouldRouteAutomatically(
             result, result.CategoryCode, category?.Enabled ?? false, department?.Active ?? false);
+
+        // catalog_gap is a special case: category is known, department can be routed, but problemId needs review
+        var routeToDepartment = autoRoute || (isCatalogGap && category is not null && department is not null);
 
         var now = clock.UtcNow;
 
@@ -121,21 +128,9 @@ public sealed class ClassifyContact(
             // Commit the validated structured result with the guarded contact write, not telemetry.
             contact.RecordAiAnalysis(JsonSerializer.Serialize(result));
 
-            if (autoRoute && category is not null && department is not null)
+            if (routeToDepartment && category is not null && department is not null)
             {
-                contact.ApplyClassification(
-                    category.Code,
-                    result.Priority!.Value,
-                    result.Subject!,
-                    "automatic",
-                    department.Id,
-                    now,
-                    catalogVersion: result.CatalogVersion,
-                    problemId: result.ProblemId);
-
-                if (!await contacts.TryUpdateAsync(contact, expectedContactVersion, ct))
-                    throw new PreconditionFailedException($"Contact {contactId} changed while it was being classified.");
-
+                // Route to department: create dispatch and ClassificationOccurred event
                 var dispatch = Dispatch.Create(Guid.NewGuid(), contact.Id, department.Id, contact.Version);
                 await dispatches.AddAsync(dispatch, ct);
 
@@ -144,10 +139,10 @@ public sealed class ClassifyContact(
                     new
                     {
                         categoryCode = category.Code,
-                        priority = result.Priority!.Value.ToString(),
+                        priority = result.Priority?.ToString() ?? "normal",
                         subject = contact.Subject,
                         catalogVersion = result.CatalogVersion,
-                        needsReview = false,
+                        needsReview = isCatalogGap,  // true for catalog_gap, false for normal auto-route
                         confidence = result.Confidence,
                         problemId = result.ProblemId,
                         traceId,
@@ -174,12 +169,49 @@ public sealed class ClassifyContact(
                     contact.Id, OperationalStage.Dispatch, OperationalKind.DispatchStarted,
                     now, operation.Id, traceId: traceId, spanId: spanId, ct: ct);
 
-                if (classifySpan?.IsAllDataRequested == true)
+                // For catalog_gap: contact stays in PendingReview for problemId refinement
+                // For normal auto-route: contact is fully classified
+                if (isCatalogGap)
                 {
-                    classifySpan.SetTag("classification.auto_route", true);
-                    classifySpan.SetTag("classification.category_code", category.Code);
-                    classifySpan.SetTag("classification.department_id", department.Id.ToString());
-                    classifySpan.SetTag("classification.dispatch_id", dispatch.Id.ToString());
+                    contact.MoveToPendingReview();
+                    if (!await contacts.TryUpdateAsync(contact, expectedContactVersion, ct))
+                        throw new PreconditionFailedException($"Contact {contactId} changed while it was being classified.");
+
+                    // TODO: Create catalog draft for missing problem (Option 3)
+                    // This would be a new event handler or service call
+                    
+                    if (classifySpan?.IsAllDataRequested == true)
+                    {
+                        classifySpan.SetTag("classification.auto_route", true);
+                        classifySpan.SetTag("classification.category_code", category.Code);
+                        classifySpan.SetTag("classification.department_id", department.Id.ToString());
+                        classifySpan.SetTag("classification.dispatch_id", dispatch.Id.ToString());
+                        classifySpan.SetTag("classification.catalog_gap", true);
+                        classifySpan.SetTag("classification.review_reason", "catalog_gap");
+                    }
+                }
+                else
+                {
+                    contact.ApplyClassification(
+                        category.Code,
+                        result.Priority!.Value,
+                        result.Subject!,
+                        "automatic",
+                        department.Id,
+                        now,
+                        catalogVersion: result.CatalogVersion,
+                        problemId: result.ProblemId);
+
+                    if (!await contacts.TryUpdateAsync(contact, expectedContactVersion, ct))
+                        throw new PreconditionFailedException($"Contact {contactId} changed while it was being classified.");
+
+                    if (classifySpan?.IsAllDataRequested == true)
+                    {
+                        classifySpan.SetTag("classification.auto_route", true);
+                        classifySpan.SetTag("classification.category_code", category.Code);
+                        classifySpan.SetTag("classification.department_id", department.Id.ToString());
+                        classifySpan.SetTag("classification.dispatch_id", dispatch.Id.ToString());
+                    }
                 }
             }
             else

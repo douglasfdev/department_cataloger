@@ -51,9 +51,9 @@ processors:
         action: delete
 
 exporters:
-  # Jaeger exporter for trace visualization
-  jaeger:
-    endpoint: jaeger:14250
+  # OTLP exporter to Jaeger (Jaeger all-in-one has OTLP receiver enabled on port 4317)
+  otlp/jaeger:
+    endpoint: jaeger:4317
     tls:
       insecure: true
   
@@ -70,7 +70,7 @@ service:
     traces:
       receivers: [otlp]
       processors: [memory_limiter, batch, resource]
-      exporters: [jaeger]
+      exporters: [otlp/jaeger]
     metrics:
       receivers: [otlp]
       processors: [memory_limiter, batch, resource]
@@ -78,4 +78,4 @@ service:
     logs:
       receivers: [otlp]
       processors: [memory_limiter, batch, resource]
-      exporters: [jaeger]
+      exporters: [otlp/jaeger]

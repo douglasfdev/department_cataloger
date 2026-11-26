@@ -1,0 +1,14 @@
+﻿powershell : Invoke-RestMethod : O servidor remoto retornou um erro: (400) Solicitação Incorreta.
+No linha:1 caractere:1
++ powershell -nop -c "Invoke-RestMethod -Uri 'http://localhost:20128/v1 ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Invoke-RestMeth...ação Incorreta.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+No linha:1 caractere:1
++ Invoke-RestMethod -Uri 'http://localhost:20128/v1/chat/completions' - ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (System.Net.HttpWebRequest:HttpWebRequest) [Invoke-RestMethod], WebExc 
+   eption
+    + FullyQualifiedErrorId : WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeRestMethodCommand
+ 

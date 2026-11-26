@@ -8,7 +8,7 @@ services:
     volumes:
       - ./otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
     ports:
-      - "127.0.0.1:4317:4317"   # OTLP gRPC
+      - "127.0.0.1:4319:4317"   # OTLP gRPC (host 4319 -> container 4317)
       - "127.0.0.1:4318:4318"   # OTLP HTTP
       - "127.0.0.1:8889:8889"   # Prometheus metrics
     depends_on:
@@ -18,7 +18,8 @@ services:
     image: jaegertracing/all-in-one:latest
     ports:
       - "127.0.0.1:16686:16686"  # Jaeger UI
-      - "127.0.0.1:14268:14268"  # Jaeger collector HTTP
+      - "127.0.0.1:14268:14268"  # Jaeger collector HTTP (legacy)
+      - "127.0.0.1:4317:4317"    # OTLP gRPC (Jaeger receives traces here)
     environment:
       - COLLECTOR_OTLP_ENABLED=true
       - SPAN_STORAGE_TYPE=badger

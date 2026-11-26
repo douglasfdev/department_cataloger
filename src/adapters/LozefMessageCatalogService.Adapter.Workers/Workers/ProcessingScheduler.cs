@@ -212,6 +212,14 @@ public sealed class ProcessingScheduler(
         {
             logger.LogInformation("Operation {OperationId} already has an active lease.", op.Id);
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // Shutdown (or a cancelled batch) is not a classification failure. Do not record an
+            // interruption or schedule a retry; the lease expires and another node recovers it.
+            logger.LogInformation(
+                "Classification for operation {OperationId} was cancelled before completion.", op.Id);
+            throw;
+        }
         catch (Exception ex)
         {
             logger.LogError(ex, "Classification failed for operation {OperationId}", op.Id);

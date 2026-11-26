@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard — Catálogo por Departamento</title>
+    <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+    <header class="banner" role="note">
+        <strong>Dashboard do Catálogo Publicado.</strong> Fonte de verdade imutável (snapshot 1.0.2). Problemas ordenados por prioridade (urgent → high → normal → low) e displayOrder.
+        <a href="/simulator/" class="link">Simulador</a>
+        <a href="/review/" class="link">Revisão</a>
+    </header>
+
+    <main class="layout">
+        <section class="panel controls" aria-labelledby="controls-title">
+            <h1 id="controls-title">Catálogo por Departamento</h1>
+            <div class="controls-row">
+                <label>
+                    <input id="onlyEnabled" type="checkbox" checked /> Apenas departamentos ativos
+                </label>
+                <label>
+                    <select id="priorityFilter">
+                        <option value="">Todas as prioridades</option>
+                        <option value="urgent">Urgent</option>
+                        <option value="high">High</option>
+                        <option value="normal">Normal</option>
+                        <option value="low">Low</option>
+                    </select>
+                </label>
+                <button id="refresh" type="button">Atualizar</button>
+            </div>
+            <p id="lastUpdated" class="meta">Carregando…</p>
+        </section>
+
+        <section class="panel dashboard" aria-labelledby="dashboard-title">
+            <div id="departments" class="departments"></div>
+            <template id="deptTemplate">
+                <article class="department" data-dept-code="">
+                    <header class="dept-header">
+                        <h2 class="dept-name"></h2>
+                        <span class="dept-code"></span>
+                        <span class="dept-status"></span>
+                    </header>
+                    <div class="categories"></div>
+                    <div class="problems"></div>
+                </article>
+            </template>
+            <template id="catTemplate">
+                <div class="category">
+                    <span class="cat-code"></span>
+                    <span class="cat-name"></span>
+                </div>
+            </template>
+            <template id="problemTemplate">
+                <article class="problem" data-priority="">
+                    <div class="problem-header">
+                        <h3 class="problem-name"></h3>
+                        <span class="problem-priority"></span>
+                        <span class="problem-id"></span>
+                    </div>
+                    <p class="problem-desc"></p>
+                    <div class="problem-meta">
+                        <div class="problem-synonyms">
+                            <strong>Sinônimos:</strong> <span class="synonyms-list"></span>
+                        </div>
+                        <div class="problem-inclusions">
+                            <strong>Inclusões:</strong> <span class="inclusions-list"></span>
+                        </div>
+                        <div class="problem-exclusions">
+                            <strong>Exclusões:</strong> <span class="exclusions-list"></span>
+                        </div>
+                    </div>
+                </article>
+            </template>
+        </section>
+    </main>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

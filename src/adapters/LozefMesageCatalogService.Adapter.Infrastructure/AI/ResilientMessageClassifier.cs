@@ -17,9 +17,10 @@ namespace LozefMesageCatalogService.Adapter.Infrastructure.AI;
 public sealed class ResilientMessageClassifier(
     IMessageClassifier inner,
     IOptions<AiOptions> options,
+    IOptions<CatalogOptions> catalogOptions,
     ILogger<ResilientMessageClassifier> logger) : IMessageClassifier
 {
-    private readonly ResiliencePipeline _pipeline = BuildPipeline(options.Value.OpenAiCompatible);
+    private readonly ResiliencePipeline _pipeline = BuildPipeline(options.Value.OpenAiCompatible, catalogOptions.Value);
 
     public async Task<ClassificationResult> ClassifyAsync(
         Contact contact, IReadOnlyCollection<string> availableCategories, CancellationToken ct)
@@ -47,10 +48,16 @@ public sealed class ResilientMessageClassifier(
         }
     }
 
-    private static ResiliencePipeline BuildPipeline(OpenAiCompatibleOptions opts)
+    private static ResiliencePipeline BuildPipeline(OpenAiCompatibleOptions opts, CatalogOptions catalog)
     {
+        // The inner classifier runs a bounded tool loop that can issue MaxSearchCalls searches
+        // plus one terminal call. The outer timeout must span the whole loop, otherwise it tears
+        // down the pipeline while a round is still in flight.
+        var rounds = Math.Max(1, catalog.MaxSearchCalls + 1);
+        var totalTimeout = TimeSpan.FromSeconds((double)opts.TimeoutSeconds * rounds + 5);
+
         return new ResiliencePipelineBuilder()
-            .AddTimeout(TimeSpan.FromSeconds(opts.TimeoutSeconds))
+            .AddTimeout(totalTimeout)
             .AddCircuitBreaker(new CircuitBreakerStrategyOptions
             {
                 FailureRatio = 0.5,

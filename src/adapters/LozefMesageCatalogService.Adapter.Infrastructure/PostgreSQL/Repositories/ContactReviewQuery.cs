@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LozefMesageCatalogService.Adapter.Infrastructure.PostgreSQL.Repositories;
 
-public sealed class ContactReviewQuery(CatalogDbContext db) : IContactReviewQuery
+public sealed class ContactReviewQuery(CatalogDbContext db, ICatalogSnapshotPort snapshots) : IContactReviewQuery
 {
     public async Task<ContactReviewDetails?> GetAsync(Guid id, CancellationToken ct)
     {
@@ -23,10 +23,22 @@ public sealed class ContactReviewQuery(CatalogDbContext db) : IContactReviewQuer
             contact.CategoryCode, contact.Priority, contact.Subject, contact.ClassificationSource, decisions);
     }
 
-    public async Task<IReadOnlyList<ReviewCategory>> GetCategoriesAsync(CancellationToken ct) =>
-        await (from category in db.Categories.AsNoTracking()
-               join department in db.Departments.AsNoTracking() on category.DepartmentId equals department.Id
-               where category.Enabled && department.Active
-               orderby category.Code
-               select new ReviewCategory(category.Code, department.Id)).ToListAsync(ct);
+    public async Task<IReadOnlyList<ReviewCategory>> GetCategoriesAsync(CancellationToken ct)
+    {
+        // Review must offer exactly the categories of the published snapshot; the legacy categories
+        // projection can lag behind a publication and would hide valid catalog entries.
+        var snapshot = await snapshots.GetPublishedSnapshotAsync(ct);
+        if (snapshot is not null)
+            return snapshot.Categories
+                .Where(c => c.Enabled && snapshot.Departments.Any(d => d.Id == c.DepartmentId && d.Active))
+                .OrderBy(c => c.Code, StringComparer.Ordinal)
+                .Select(c => new ReviewCategory(c.Code, c.DepartmentId))
+                .ToList();
+
+        return await (from category in db.Categories.AsNoTracking()
+                      join department in db.Departments.AsNoTracking() on category.DepartmentId equals department.Id
+                      where category.Enabled && department.Active
+                      orderby category.Code
+                      select new ReviewCategory(category.Code, department.Id)).ToListAsync(ct);
+    }
 }
