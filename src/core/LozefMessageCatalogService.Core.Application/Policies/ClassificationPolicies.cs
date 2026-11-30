@@ -28,21 +28,25 @@ public sealed class AutomaticClassificationPolicy : IClassificationPolicy
 
     public bool ShouldRouteAutomatically(ClassificationResult result, string? categoryCode, bool categoryEnabled, bool departmentActive)
     {
-        if (result.NeedsReview) return false;
-        if (string.IsNullOrWhiteSpace(result.CategoryCode)) return false;
-        if (result.Priority is null) return false;
-        if (string.IsNullOrWhiteSpace(result.Subject)) return false;
-        if (!categoryEnabled) return false;
-        if (!departmentActive) return false;
+        // Debug logging to console for tracing routing decisions
+        System.Console.WriteLine($"[ROUTING] Check: NeedsReview={result.NeedsReview}, CategoryCode={result.CategoryCode}, Priority={result.Priority}, Subject={result.Subject}, CategoryEnabled={categoryEnabled}, DepartmentActive={departmentActive}, ProblemId={result.ProblemId}, CatalogVersion={result.CatalogVersion}, ReasonCode={result.ReasonCode}, Confidence={result.Confidence}, MinConfidence={MinConfidence}");
+        
+        if (result.NeedsReview) { System.Console.WriteLine("[ROUTING] DENIED: NeedsReview=true"); return false; }
+        if (string.IsNullOrWhiteSpace(result.CategoryCode)) { System.Console.WriteLine("[ROUTING] DENIED: CategoryCode empty"); return false; }
+        if (result.Priority is null) { System.Console.WriteLine("[ROUTING] DENIED: Priority null"); return false; }
+        if (string.IsNullOrWhiteSpace(result.Subject)) { System.Console.WriteLine("[ROUTING] DENIED: Subject empty"); return false; }
+        if (!categoryEnabled) { System.Console.WriteLine($"[ROUTING] DENIED: categoryEnabled={categoryEnabled}"); return false; }
+        if (!departmentActive) { System.Console.WriteLine($"[ROUTING] DENIED: departmentActive={departmentActive}"); return false; }
 
         // v2 coherence: a confident auto-route must have a problem id, a catalog version,
         // reasonCode=classified and a confidence at or above the conservative threshold.
         // Missing v2 evidence (legacy v1 shape) is treated as insufficient and goes to review.
-        if (result.ProblemId is null) return false;
-        if (string.IsNullOrWhiteSpace(result.CatalogVersion)) return false;
-        if (!string.Equals(result.ReasonCode, "classified", StringComparison.Ordinal)) return false;
-        if (result.Confidence is null || result.Confidence.Value < MinConfidence) return false;
+        if (result.ProblemId is null) { System.Console.WriteLine("[ROUTING] DENIED: ProblemId null"); return false; }
+        if (string.IsNullOrWhiteSpace(result.CatalogVersion)) { System.Console.WriteLine("[ROUTING] DENIED: CatalogVersion empty"); return false; }
+        if (!string.Equals(result.ReasonCode, "classified", StringComparison.Ordinal)) { System.Console.WriteLine($"[ROUTING] DENIED: ReasonCode={result.ReasonCode}"); return false; }
+        if (result.Confidence is null || result.Confidence.Value < MinConfidence) { System.Console.WriteLine($"[ROUTING] DENIED: Confidence={result.Confidence} < MinConfidence={MinConfidence}"); return false; }
 
+        System.Console.WriteLine($"[ROUTING] ALLOWED: Category={result.CategoryCode}, ProblemId={result.ProblemId}, Confidence={result.Confidence}");
         return true;
     }
 }

@@ -109,6 +109,22 @@ public sealed class MessagingTopologyResolver
         };
     }
 
+    /// <summary>
+    /// Resolves the destination queue name for a logical route by matching the route's
+    /// exchange + routing key against configured bindings. Returns null if no binding matches.
+    /// </summary>
+    public string? ResolveQueueForRoute(string routeName)
+    {
+        if (!_routesByName.TryGetValue(routeName, out var route))
+            return null;
+
+        var binding = _options.Bindings.FirstOrDefault(b =>
+            string.Equals(b.Exchange, route.Exchange, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(b.RoutingKey, route.RoutingKey, StringComparison.OrdinalIgnoreCase));
+
+        return binding?.Queue;
+    }
+
     /// <summary>Finds route by event type.</summary>
     public EffectiveRoute? FindRouteByEventType(string eventType)
     {

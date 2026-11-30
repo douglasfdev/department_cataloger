@@ -150,9 +150,10 @@ public sealed class OpenAiCompatibleMessageClassifier(
                 if (name == "catalog_message")
                 {
                     if (searches == 0) return ClassificationResult.Review("allowlist_violation");
+                    var priority = (string?)args["priority"] ?? "normal";
                     var evidence = (string?)args["priorityEvidence"];
-                    if (evidence is null || evidence.Length > 500 || ((string?)args["priority"] != "normal" &&
-                        (string.IsNullOrWhiteSpace(evidence) || !contact.Content.Contains(evidence, StringComparison.Ordinal))))
+                    // priorityEvidence is only required when priority != "normal"
+                    if (priority != "normal" && (evidence is null || evidence.Length > 500 || string.IsNullOrWhiteSpace(evidence) || !contact.Content.Contains(evidence, StringComparison.Ordinal)))
                         return ClassificationResult.Review("insufficient_context");
                     args.Remove("priorityEvidence");
                     call["function"]!["arguments"] = args.ToJsonString();
@@ -164,7 +165,11 @@ public sealed class OpenAiCompatibleMessageClassifier(
                     // DEBUG: Log the raw AI response for troubleshooting
                     _logger.LogDebug("AI catalog_message response: {Response}", root.ToJsonString());
                     
+                    System.Console.WriteLine($"[PARSEV2] Calling ParseV2 with validation candidates: {validation.Candidates.Count}");
+                    
                     var result = ParseV2(root.ToJsonString(), validation);
+                    
+                    System.Console.WriteLine($"[PARSEV2] Result: NeedsReview={result.NeedsReview}, CategoryCode={result.CategoryCode}, ProblemId={result.ProblemId}, ReasonCode={result.ReasonCode}, Confidence={result.Confidence}");
                     return result with { CatalogVersion = candidates.CatalogVersion,
                         Evidence = new ClassificationEvidence(candidates.RevisionId, searches, allowed.Length,
                             truncated, string.Join(',', allowed.Select(c => c.Problem.ProblemId)),
@@ -351,6 +356,7 @@ public sealed class OpenAiCompatibleMessageClassifier(
 
     private ClassificationResult ParseV2(string json, CandidateResult candidates)
     {
+        System.Console.WriteLine($"[PARSEV2] Start - candidates count: {candidates.Candidates.Count}");
         try
         {
             var root = JsonNode.Parse(json)?.AsObject()
@@ -360,6 +366,7 @@ public sealed class OpenAiCompatibleMessageClassifier(
             if (toolCalls is null || toolCalls.Count != 1)
             {
                 _logger.LogDebug("ParseV2: Expected exactly one tool call, got {Count}", toolCalls?.Count ?? 0);
+                System.Console.WriteLine($"[PARSEV2] FAIL: Expected exactly one tool call, got {toolCalls?.Count ?? 0}");
                 throw new PermanentAiException("Expected exactly one tool call.");
             }
 
@@ -367,12 +374,14 @@ public sealed class OpenAiCompatibleMessageClassifier(
             if ((string?)fn["name"] != "catalog_message")
             {
                 _logger.LogDebug("ParseV2: Unexpected tool name: {Name}", (string?)fn["name"]);
+                System.Console.WriteLine($"[PARSEV2] FAIL: Unexpected tool name: {(string?)fn["name"]}");
                 throw new PermanentAiException("Unexpected tool name.");
             }
 
             var args = JsonNode.Parse((string?)fn["arguments"] ?? "{}")?.AsObject()
                 ?? throw new PermanentAiException("Invalid tool arguments.");
 
+            System.Console.WriteLine($"[PARSEV2] Args: {args.ToJsonString()}");
             _logger.LogDebug("ParseV2: AI arguments: {Args}", args.ToJsonString());
 
             var required = new[] { "catalogVersion", "problemId", "category", "priority", "assunto", "needsReview", "confidence", "reasonCode" };

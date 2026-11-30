@@ -1,6 +1,0 @@
-﻿
-object data                                                                                                            
------- ----                                                                                                            
-list   {@{id=bomb_strategy; object=model; owned_by=combo; capabilities=; context_length=24000; max_completion_tokens...
-
-

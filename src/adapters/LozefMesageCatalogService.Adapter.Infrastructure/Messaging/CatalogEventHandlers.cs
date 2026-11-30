@@ -72,6 +72,10 @@ public sealed class CatalogEventHandlers(
 
             // Persist all tracked changes in same unit of work (commit handled by caller)
             await unitOfWork.SaveChangesAsync(ct);
+
+            logger.LogInformation(
+                "ACKED (route={Route}): EventId={EventId} EventType={EventType} processed successfully",
+                reference.Route, reference.EventId, reference.EventType);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

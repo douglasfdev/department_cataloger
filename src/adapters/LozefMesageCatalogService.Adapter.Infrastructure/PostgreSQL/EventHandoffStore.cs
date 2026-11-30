@@ -30,7 +30,7 @@ public sealed class EventHandoffStore(CatalogDbContext db) : IEventHandoffStore
             NextAttemptAt = DateTime.UtcNow
         });
 
-        await Task.CompletedTask;
+        await db.SaveChangesAsync(ct);
         return evt.EventId;
     }
 

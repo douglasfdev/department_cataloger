@@ -61,6 +61,20 @@ public sealed class MongoOutboxDispatcher(
                         continue;
                     }
 
+                    var route = topology.Value.Routes.FirstOrDefault(r => string.Equals(r.Name, routeName, StringComparison.OrdinalIgnoreCase));
+                    var exchange = route?.Exchange ?? "catalog.events";
+                    var routingKey = route?.RoutingKey ?? record.EventType.ToLowerInvariant();
+
+                    // Resolve destination queue from bindings (exchange + routing key)
+                    var binding = topology.Value.Bindings.FirstOrDefault(b =>
+                        string.Equals(b.Exchange, exchange, StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(b.RoutingKey, routingKey, StringComparison.OrdinalIgnoreCase));
+                    var queueName = binding?.Queue ?? "unrouted";
+
+                    logger.LogInformation(
+                        "PUBLISHING event {EventId} ({EventType}) to RabbitMQ: exchange={Exchange}, routingKey={RoutingKey}, queue={Queue}, route={Route}",
+                        record.EventId, record.EventType, exchange, routingKey, queueName, routeName);
+
                     var reference = new EventDocumentReference(
                         EventId: record.EventId,
                         EventType: record.EventType,
@@ -109,6 +123,7 @@ public sealed class MongoOutboxDispatcher(
 
                         // Enqueue reference in Wolverine's PostgreSQL spool
                         stoppingToken.ThrowIfCancellationRequested();
+                        logger.LogDebug("Publishing event {EventId} to Wolverine outbox (route: {Route})", record.EventId, reference.Route);
                         await outbox.PublishAsync(reference);
 
                         // Record transport receipt in same EF transaction
@@ -127,7 +142,9 @@ public sealed class MongoOutboxDispatcher(
 
                 // Release persisted envelopes to sending agents only AFTER commit. If this
                 // fails, Wolverine's durable spool still owns delivery; never roll back a committed tx.
+                logger.LogInformation("Flushing {Count} outbox messages to RabbitMQ transport", references.Count);
                 await outbox.FlushOutgoingMessagesAsync();
+                logger.LogInformation("Successfully flushed {Count} messages to RabbitMQ", references.Count);
 
                 // Only mark handedOff after successful commit (outside transaction)
                 foreach (var (record, reference) in references)

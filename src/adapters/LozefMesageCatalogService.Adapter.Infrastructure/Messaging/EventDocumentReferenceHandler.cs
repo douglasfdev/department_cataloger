@@ -35,6 +35,13 @@ public sealed class EventDocumentReferenceHandler(
     {
         ArgumentNullException.ThrowIfNull(reference);
 
+        // Resolve queue name from route via bindings for explicit logging
+        var queueName = topologyResolver.ResolveQueueForRoute(reference.Route) ?? reference.Route;
+
+        logger.LogInformation(
+            "CONSUMING from queue '{QueueName}' (route={Route}): EventId={EventId} EventType={EventType} CorrelationId={CorrelationId}",
+            queueName, reference.Route, reference.EventId, reference.EventType, reference.CorrelationId);
+
         logger.LogDebug("Handling EventDocumentReference: {EventId} {EventType}", reference.EventId, reference.EventType);
 
         // 1. Validate schema version (current is 1)

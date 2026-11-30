@@ -74,6 +74,10 @@ public sealed class ClassifyContact(
             aiStartedAt, operation.Id, traceId: traceId, spanId: spanId, ct: ct);
 
         var result = await classifier.ClassifyAsync(contact, categoryCodes, ct);
+        
+        // DEBUG: Log the AI result
+        System.Console.WriteLine($"[CLASSIFY] AI Result: NeedsReview={result.NeedsReview}, CategoryCode={result.CategoryCode}, Priority={result.Priority}, Subject={result.Subject}, ReasonCode={result.ReasonCode}, Confidence={result.Confidence}, ProblemId={result.ProblemId}, CatalogVersion={result.CatalogVersion}");
+        
         var aiEndedAt = clock.UtcNow;
         var aiDuration = (int)(aiEndedAt - aiStartedAt).TotalSeconds;
         
@@ -131,8 +135,12 @@ public sealed class ClassifyContact(
             if (routeToDepartment && category is not null && department is not null)
             {
                 // Route to department: create dispatch and ClassificationOccurred event
-                var dispatch = Dispatch.Create(Guid.NewGuid(), contact.Id, department.Id, contact.Version);
-                await dispatches.AddAsync(dispatch, ct);
+                // For catalog_gap: only ClassificationOccurred (no dispatch, no DispatchRequested)
+                // For normal auto-route: both events + dispatch work item
+                var isAutoRoute = !isCatalogGap && autoRoute;
+                var dispatch = isAutoRoute ? Dispatch.Create(Guid.NewGuid(), contact.Id, department.Id, contact.Version) : null;
+                if (dispatch is not null)
+                    await dispatches.AddAsync(dispatch, ct);
 
                 await handoffs.CreatePendingAsync(BuildEvent(
                     contact.Id, seqBase, CatalogEventTypes.ClassificationOccurred, now,
@@ -149,25 +157,32 @@ public sealed class ClassifyContact(
                         spanId
                     }), ct);
 
-                await handoffs.CreatePendingAsync(BuildEvent(
-                    contact.Id, seqBase + 1, CatalogEventTypes.DispatchRequested, now,
-                    new
-                    {
-                        dispatchId = dispatch.Id,
-                        departmentId = department.Id,
-                        categoryCode = category.Code,
-                        expectedContactVersion = contact.Version,
-                        traceId,
-                        spanId
-                    }), ct);
+                // Only publish DispatchRequested for actual auto-route (not catalog_gap)
+                if (isAutoRoute)
+                {
+                    await handoffs.CreatePendingAsync(BuildEvent(
+                        contact.Id, seqBase + 1, CatalogEventTypes.DispatchRequested, now,
+                        new
+                        {
+                            dispatchId = dispatch!.Id,
+                            departmentId = department.Id,
+                            categoryCode = category.Code,
+                            expectedContactVersion = contact.Version,
+                            traceId,
+                            spanId
+                        }), ct);
+                }
 
                 await occurrences.AppendAsync(
                     contact.Id, OperationalStage.Classify, OperationalKind.ApplyCompleted,
                     now, operation.Id, durationSeconds: 0, traceId: traceId, spanId: spanId, ct: ct);
 
-                await occurrences.AppendAsync(
-                    contact.Id, OperationalStage.Dispatch, OperationalKind.DispatchStarted,
-                    now, operation.Id, traceId: traceId, spanId: spanId, ct: ct);
+                if (isAutoRoute)
+                {
+                    await occurrences.AppendAsync(
+                        contact.Id, OperationalStage.Dispatch, OperationalKind.DispatchStarted,
+                        now, operation.Id, traceId: traceId, spanId: spanId, ct: ct);
+                }
 
                 // For catalog_gap: contact stays in PendingReview for problemId refinement
                 // For normal auto-route: contact is fully classified
@@ -185,7 +200,6 @@ public sealed class ClassifyContact(
                         classifySpan.SetTag("classification.auto_route", true);
                         classifySpan.SetTag("classification.category_code", category.Code);
                         classifySpan.SetTag("classification.department_id", department.Id.ToString());
-                        classifySpan.SetTag("classification.dispatch_id", dispatch.Id.ToString());
                         classifySpan.SetTag("classification.catalog_gap", true);
                         classifySpan.SetTag("classification.review_reason", "catalog_gap");
                     }
@@ -210,7 +224,8 @@ public sealed class ClassifyContact(
                         classifySpan.SetTag("classification.auto_route", true);
                         classifySpan.SetTag("classification.category_code", category.Code);
                         classifySpan.SetTag("classification.department_id", department.Id.ToString());
-                        classifySpan.SetTag("classification.dispatch_id", dispatch.Id.ToString());
+                        if (dispatch is not null)
+                            classifySpan.SetTag("classification.dispatch_id", dispatch.Id.ToString());
                     }
                 }
             }

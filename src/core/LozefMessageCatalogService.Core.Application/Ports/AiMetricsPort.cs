@@ -9,7 +9,7 @@ public sealed record AiClassificationResult(
     bool NeedsReview,
     string? CategoryCode,
     Guid? ProblemId,
-    string? Priority,
+    int? Priority,  // JSON stores enum as integer
     string? Subject,
     string ReasonCode,
     string? ReviewReason,
@@ -26,6 +26,18 @@ public sealed record AiClassificationResult(
         }
         catch { return null; }
     }
+    
+    /// <summary>
+    /// Gets priority as string for display/metrics.
+    /// </summary>
+    public string PriorityString => Priority switch
+    {
+        0 => "Low",
+        1 => "Normal",
+        2 => "High",
+        3 => "Urgent",
+        _ => "Normal"
+    };
 };
 
 /// <summary>

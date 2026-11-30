@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using LozefMessageCatalogService.Core.Application.Ports;
 using Microsoft.EntityFrameworkCore;
@@ -36,7 +38,49 @@ public sealed class CatalogCandidateRepository(
     {
         var payload = await dbContext.CatalogRevisionSnapshots.AsNoTracking()
             .Where(s => s.RevisionId == revisionId).Select(s => s.PayloadJson).FirstOrDefaultAsync(ct);
-        return payload is null ? null : JsonSerializer.Deserialize<CatalogSnapshot>(payload, Json);
+        var snapshot = payload is null ? null : JsonSerializer.Deserialize<CatalogSnapshot>(payload, Json);
+        return snapshot is null ? null : NormalizeSnapshot(snapshot);
+    }
+
+    /// <summary>
+    /// Normalizes all problem text fields in the snapshot to match the query normalization (remove diacritics, lowercase, etc.).
+    /// This ensures Contains() checks work correctly since queries are normalized but stored catalog text has diacritics.
+    /// </summary>
+    private static CatalogSnapshot NormalizeSnapshot(CatalogSnapshot snapshot)
+    {
+        var normalizedCategories = snapshot.Categories.Select(c => c with
+        {
+            Problems = c.Problems.Select(p => p with
+            {
+                Synonyms = NormalizeList(p.Synonyms),
+                PositiveExamples = NormalizeList(p.PositiveExamples),
+                NegativeExamples = NormalizeList(p.NegativeExamples),
+                Inclusions = NormalizeList(p.Inclusions),
+                Exclusions = NormalizeList(p.Exclusions),
+                ProductScopes = NormalizeList(p.ProductScopes)
+            }).ToList()
+        }).ToList();
+
+        return snapshot with { Categories = normalizedCategories };
+    }
+
+    private static IReadOnlyList<string> NormalizeList(IReadOnlyList<string> list)
+    {
+        return list.Select(NormalizeTerm).ToList();
+    }
+
+    private static string NormalizeTerm(string term)
+    {
+        if (string.IsNullOrEmpty(term)) return term;
+        var normalized = term.Normalize(NormalizationForm.FormD);
+        var sb = new StringBuilder(normalized.Length);
+        foreach (var c in normalized)
+        {
+            var unicodeCategory = CharUnicodeInfo.GetUnicodeCategory(c);
+            if (unicodeCategory != UnicodeCategory.NonSpacingMark)
+                sb.Append(c);
+        }
+        return sb.ToString().Normalize(NormalizationForm.FormC).ToLowerInvariant();
     }
 
     public async Task<CandidateResult> GetCandidatesAsync(string normalizedText, string? productScope,
