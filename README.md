@@ -11,10 +11,10 @@ O serviço recebe mensagens de contato, classifica automaticamente usando IA (mo
 ### Arquitetura
 
 ```
-┌─────────────┐     ┌──────────────┐     ┌─────────────┐
-│  Simulador  │────▶│  RabbitMQ    │────▶│  Workers    │
-│  (Frontend) │     │  (catalog.events)     │  .NET 10  │
-└─────────────┘     └──────┬───────┘     └──────┬──────┘
+┌─────────────┐     ┌─────────────────┐     ┌─────────────┐
+│  Simulador  │────▶│  RabbitMQ      │────▶│  Workers    │
+│  (Frontend) │     │(catalog.events) |     │  .NET 10    │
+└─────────────┘     └──────┬──────────┘     └──────┬──────┘
                            │                    │
                     ┌──────▼──────┐     ┌───────▼───────┐
                     │  PostgreSQL │     │   MongoDB     │
